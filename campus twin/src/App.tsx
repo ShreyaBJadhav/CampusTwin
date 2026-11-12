@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Building2, Compass, LayoutDashboard, Map, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
 import { CAMPUS_BUILDINGS } from './constants/campus'
 import { STATUS_COLORS } from './constants/status'
@@ -11,13 +12,15 @@ import { CampusNavigation } from './components/CampusNavigation'
 import { BuildingListPanel } from './components/BuildingListPanel'
 import { RoomDetail } from './components/RoomDetail'
 import { WhatIfPanel } from './components/WhatIfPanel'
+import { RoomsPage } from './components/RoomsPage'
+import { AboutPage } from './components/AboutPage'
 import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, RoomUtilization, ScheduleEntry, WhatIfResult } from './types/campus'
 import './App.css'
 
 type PanelTab = 'dashboard' | 'room' | 'simulate'
 type WorkspaceSection = 'overview' | 'buildings' | 'utilization' | 'simulation'
 
-function App() {
+function OverviewPage() {
   const [rooms, setRooms] = useState<Room[]>([])
   const [utilizations, setUtilizations] = useState<Record<string, Pick<RoomUtilization, 'percentage' | 'status' | 'warning'>>>({})
   const [buildings, setBuildings] = useState<CampusBuilding[]>(CAMPUS_BUILDINGS)
@@ -323,6 +326,18 @@ function App() {
       </section>
       <footer className="app-footer"><span>Digital infrastructure for campus decisions.</span><span>DATA SOURCE <b>{loadError ? 'OFFLINE' : USE_MOCK_DATA ? 'MOCK API' : 'LIVE API'}</b></span></footer>
     </main>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/overview" replace />} />
+      <Route path="/overview" element={<OverviewPage />} />
+      <Route path="/rooms" element={<RoomsPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="*" element={<Navigate to="/overview" replace />} />
+    </Routes>
   )
 }
 
