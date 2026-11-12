@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, Building2, Compass, LayoutDashboard, Map, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { Building2, Compass, LayoutDashboard, Map, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
 import { CAMPUS_BUILDINGS } from './constants/campus'
 import { STATUS_COLORS } from './constants/status'
@@ -220,9 +220,6 @@ function App() {
         <div className="workspace-title">
           <div className="title-kicker"><Compass size={14} />DIGITAL CAMPUS TWIN <span>/</span> NORTH DISTRICT</div>
           <h1>Campus operations</h1>
-        </div>
-        <div className="workspace-meta">
-          <span className="meta-chip"><Activity size={14} />ROOM UTILIZATION</span>
         </div>
       </div>
 

@@ -33,6 +33,15 @@ interface CampusSceneProps {
   onSelectRoom: (roomId: string) => void
 }
 
+interface CampusBounds {
+  minX: number
+  minY: number
+  minZ: number
+  maxX: number
+  maxY: number
+  maxZ: number
+}
+
 function markerPosition(room: Room, rooms: Room[], buildings: CampusBuilding[]): [number, number, number] {
   const building = buildings.find((item) => item.source_building_ids.includes(room.building_id))
   if (!building) return [0, 0.3, 0]
@@ -52,25 +61,113 @@ function buildingWorstStatus(building: CampusBuilding, rooms: Room[], statuses: 
     }, 'low')
 }
 
-function CameraRig({ target, controlsRef, overview, overviewCenter, overviewRadius, resetToken }: {
+function buildingBounds(buildings: CampusBuilding[]): CampusBounds {
+  const bounds: CampusBounds = {
+    minX: Infinity,
+    minY: Infinity,
+    minZ: Infinity,
+    maxX: -Infinity,
+    maxY: -Infinity,
+    maxZ: -Infinity,
+  }
+  for (const building of buildings) {
+    const [x, y, z] = building.position
+    const [width, height, depth] = building.size
+    bounds.minX = Math.min(bounds.minX, x - width / 2)
+    bounds.minY = Math.min(bounds.minY, y)
+    bounds.minZ = Math.min(bounds.minZ, z - depth / 2)
+    bounds.maxX = Math.max(bounds.maxX, x + width / 2)
+    bounds.maxY = Math.max(bounds.maxY, y + height + 0.42)
+    bounds.maxZ = Math.max(bounds.maxZ, z + depth / 2)
+  }
+  if (buildings.length === 0) {
+    bounds.minX = -5
+    bounds.minY = 0
+    bounds.minZ = -5
+    bounds.maxX = 5
+    bounds.maxY = 4
+    bounds.maxZ = 5
+  }
+
+  const centerX = (bounds.minX + bounds.maxX) / 2
+  const centerY = (bounds.minY + bounds.maxY) / 2
+  const centerZ = (bounds.minZ + bounds.maxZ) / 2
+  const halfWidth = (bounds.maxX - bounds.minX) * 0.55
+  const halfHeight = (bounds.maxY - bounds.minY) * 0.55
+  const halfDepth = (bounds.maxZ - bounds.minZ) * 0.55
+  return {
+    minX: centerX - halfWidth,
+    minY: centerY - halfHeight,
+    minZ: centerZ - halfDepth,
+    maxX: centerX + halfWidth,
+    maxY: centerY + halfHeight,
+    maxZ: centerZ + halfDepth,
+  }
+}
+
+function fitDistanceToBounds(bounds: CampusBounds, aspect: number): number {
+  const center = [
+    (bounds.minX + bounds.maxX) / 2,
+    (bounds.minY + bounds.maxY) / 2,
+    (bounds.minZ + bounds.maxZ) / 2,
+  ]
+  const directionLength = Math.hypot(8.5, 8.2, 10)
+  const direction = [8.5 / directionLength, 8.2 / directionLength, 10 / directionLength]
+  const forward = direction.map((value) => -value)
+  const normalize = (vector: number[]) => {
+    const length = Math.hypot(...vector)
+    return vector.map((value) => value / length)
+  }
+  const cross = (left: number[], right: number[]) => [
+    left[1] * right[2] - left[2] * right[1],
+    left[2] * right[0] - left[0] * right[2],
+    left[0] * right[1] - left[1] * right[0],
+  ]
+  const right = normalize(cross(forward, [0, 1, 0]))
+  const up = normalize(cross(right, forward))
+  const dot = (left: number[], right: number[]) => left[0] * right[0] + left[1] * right[1] + left[2] * right[2]
+  const tangentVertical = Math.tan((42 * Math.PI / 180) / 2)
+  const tangentHorizontal = tangentVertical * aspect
+  let distance = 0
+
+  for (const x of [bounds.minX, bounds.maxX]) {
+    for (const y of [bounds.minY, bounds.maxY]) {
+      for (const z of [bounds.minZ, bounds.maxZ]) {
+        const corner = [x - center[0], y - center[1], z - center[2]]
+        const depth = dot(corner, direction)
+        distance = Math.max(
+          distance,
+          depth + Math.abs(dot(corner, right)) / tangentHorizontal,
+          depth + Math.abs(dot(corner, up)) / tangentVertical,
+        )
+      }
+    }
+  }
+  return distance
+}
+
+function CameraRig({ target, controlsRef, overview, overviewBounds, resetToken }: {
   target: [number, number, number]
   controlsRef: React.RefObject<OrbitControlsImpl | null>
   overview: boolean
-  overviewCenter: [number, number]
-  overviewRadius: number
+  overviewBounds: CampusBounds
   resetToken: number
 }) {
   const { camera, size } = useThree()
   const moving = useRef(true)
-  const aspectFraming = size.width / size.height < 0.85 ? 2.2 : size.width / size.height < 1.35 ? 1.65 : 1.25
-  const fitScale = overviewRadius / Math.sin((42 * Math.PI / 180) / 2) / 15.5 * 1.08
-  const framing = overview ? Math.max(aspectFraming, fitScale) : 1
-  const cameraTarget: [number, number, number] = overview ? [overviewCenter[0], target[1], overviewCenter[1]] : target
+  const overviewCenter: [number, number, number] = [
+    (overviewBounds.minX + overviewBounds.maxX) / 2,
+    (overviewBounds.minY + overviewBounds.maxY) / 2,
+    (overviewBounds.minZ + overviewBounds.maxZ) / 2,
+  ]
+  const directionLength = Math.hypot(8.5, 8.2, 10)
+  const fitDistance = fitDistanceToBounds(overviewBounds, size.width / size.height)
+  const cameraTarget: [number, number, number] = overview ? overviewCenter : target
   const [targetX, targetY, targetZ] = cameraTarget
 
   useEffect(() => {
     moving.current = true
-  }, [framing, resetToken, targetX, targetY, targetZ])
+  }, [fitDistance, overview, resetToken, targetX, targetY, targetZ])
 
   useFrame((_, delta) => {
     if (!moving.current) return
@@ -78,7 +175,13 @@ function CameraRig({ target, controlsRef, overview, overviewCenter, overviewRadi
     const x = targetX
     const y = targetY
     const z = targetZ
-    const destination = { x: x + 8.5 * framing, y: y + 8.2 * framing, z: z + 10 * framing }
+    const destination = overview
+      ? {
+        x: x + 8.5 / directionLength * fitDistance,
+        y: y + 8.2 / directionLength * fitDistance,
+        z: z + 10 / directionLength * fitDistance,
+      }
+      : { x: x + 8.5, y: y + 8.2, z: z + 10 }
     camera.position.lerp(destination, ease)
     if (controlsRef.current) {
       controlsRef.current.target.lerp({ x, y, z }, ease)
@@ -109,16 +212,7 @@ function CampusContents(props: CampusSceneProps) {
     ]
     : null
   const overview = props.viewMode === 'campus'
-  const overviewCenter: [number, number] = props.buildings.length
-    ? props.buildings.reduce((sum, building) => [
-      sum[0] + building.position[0] / props.buildings.length,
-      sum[1] + building.position[2] / props.buildings.length,
-    ], [0, 0] as [number, number])
-    : [0, 0]
-  const overviewRadius = props.buildings.reduce((radius, building) => {
-    const [width, height, depth] = building.size
-    return Math.max(radius, Math.hypot(building.position[0] - overviewCenter[0], building.position[2] - overviewCenter[1]) + Math.hypot(width / 2, height / 2, depth / 2))
-  }, 0)
+  const overviewBounds = buildingBounds(props.buildings)
   const focusTarget: [number, number, number] = props.viewMode === 'floor' && selectedRoomPlanPosition
     ? selectedRoomPlanPosition
     : focusedRoomPosition && props.viewMode === 'campus'
@@ -132,10 +226,10 @@ function CampusContents(props: CampusSceneProps) {
     <>
       <color attach="background" args={['#121a1a']} />
       <fog attach="fog" args={['#121a1a', 25, 48]} />
-      <ambientLight intensity={1.3} />
-      <directionalLight position={[10, 15, 9]} intensity={2.1} />
+      <ambientLight intensity={2} />
+      <directionalLight position={[10, 15, 9]} intensity={3} />
       <hemisphereLight args={['#d1dfd2', '#44524b', 0.75]} />
-      <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} overviewCenter={overviewCenter} overviewRadius={overviewRadius} resetToken={props.cameraResetToken} />
+      <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} overviewBounds={overviewBounds} resetToken={props.cameraResetToken} />
       <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={70} maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <planeGeometry args={[42, 32]} />

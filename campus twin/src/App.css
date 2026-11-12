@@ -51,7 +51,7 @@
 .scene-overlay--right { right: 14px; align-items: flex-end; }
 .scene-coordinates { display: flex; flex-direction: column; gap: 3px; color: #829087; font-size: 8px; }
 .scene-coordinates span { color: #b6c1b7; }
-.scene-legend { gap: 9px; flex-wrap: wrap; max-width: 235px; color: #a8b2aa; font-size: 8px; }
+.scene-legend { gap: 9px; flex-wrap: wrap; max-width: 235px; padding: 8px 10px; border: 1px solid rgba(183, 195, 186, 0.18); border-radius: 4px; color: #a8b2aa; background: rgba(17, 26, 25, 0.82); backdrop-filter: blur(4px); font-size: 8px; }
 .scene-legend span { display: flex; align-items: center; gap: 4px; text-transform: capitalize; }
 .scene-legend i { width: 6px; height: 6px; display: inline-block; border-radius: 50%; }
 .north-indicator { display: flex; align-items: center; flex-direction: column; gap: 2px; color: #a0aea3; font: 9px var(--mono); }
