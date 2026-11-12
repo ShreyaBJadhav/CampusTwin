@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Building2, Compass, LayoutDashboard, Map, RotateCcw, SlidersHorizontal } from 'lucide-react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
 import { CAMPUS_BUILDINGS } from './constants/campus'
 import { STATUS_COLORS } from './constants/status'
@@ -18,8 +18,6 @@ import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, R
 import './App.css'
 
 type PanelTab = 'dashboard' | 'room' | 'simulate'
-type WorkspaceSection = 'overview' | 'buildings' | 'utilization' | 'simulation'
-
 function OverviewPage() {
   const [rooms, setRooms] = useState<Room[]>([])
   const [utilizations, setUtilizations] = useState<Record<string, Pick<RoomUtilization, 'percentage' | 'status' | 'warning'>>>({})
@@ -30,7 +28,7 @@ function OverviewPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<PanelTab>('dashboard')
-  const [activeSection, setActiveSection] = useState<WorkspaceSection>('overview')
+  const [activeSection, setActiveSection] = useState<'overview' | 'buildings' | 'utilization' | 'simulation'>('overview')
   const [viewMode, setViewMode] = useState<'campus' | 'building' | 'floors' | 'floor'>('campus')
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null)
   const [selectedFloor, setSelectedFloor] = useState<number | null>(null)
@@ -180,23 +178,6 @@ function OverviewPage() {
     setActiveTab('dashboard')
   }
 
-  const navigateSection = (section: WorkspaceSection) => {
-    setActiveSection(section)
-    if (section === 'overview') {
-      returnToCampus()
-    } else if (section === 'buildings') {
-      resetView()
-      setActiveSection('buildings')
-      setActiveTab('room')
-    } else if (section === 'utilization') {
-      resetView()
-      setActiveSection('utilization')
-      setActiveTab('dashboard')
-    } else {
-      setActiveTab('simulate')
-    }
-  }
-
   const tabs: Array<{ id: PanelTab; label: string; icon: typeof LayoutDashboard }> = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'room', label: 'Room', icon: Map },
@@ -204,21 +185,7 @@ function OverviewPage() {
   ]
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#campus" aria-label="CampusTwin home">
-          <span className="brand-mark"><Building2 size={18} strokeWidth={1.8} /></span>
-          <span className="brand-name">Digital Twin Campus Resource Management</span>
-          <span className="brand-divider" />
-          <span className="brand-project">CSE / PBL</span>
-        </a>
-        <div className="topbar-right">
-          <span className="model-state"><i />MODEL ONLINE</span>
-          <span className="topbar-divider" />
-          <button type="button" className="icon-button topbar-reset" onClick={() => { resetSimulation(); resetView() }} title="Reset view and simulation" aria-label="Reset view and simulation"><RotateCcw size={15} /></button>
-        </div>
-      </header>
-
+    <>
       <div className="workspace-heading">
         <div className="workspace-title">
           <div className="title-kicker"><Compass size={14} />DIGITAL CAMPUS TWIN <span>/</span> NORTH DISTRICT</div>
@@ -227,7 +194,6 @@ function OverviewPage() {
       </div>
 
       <section className="main-grid" id="campus">
-        <CampusNavigation activeItem={activeSection} onNavigate={navigateSection} />
         <div className="scene-column">
           <div className="scene-frame">
             <div className="scene-topline">
@@ -324,20 +290,37 @@ function OverviewPage() {
           <footer className="panel-footer"><span>CAMPUSTWIN <b>0.1.0</b></span></footer>
         </aside>
       </section>
-      <footer className="app-footer"><span>Digital infrastructure for campus decisions.</span><span>DATA SOURCE <b>{loadError ? 'OFFLINE' : USE_MOCK_DATA ? 'MOCK API' : 'LIVE API'}</b></span></footer>
-    </main>
+    </>
   )
 }
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/overview" replace />} />
-      <Route path="/overview" element={<OverviewPage />} />
-      <Route path="/rooms" element={<RoomsPage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="*" element={<Navigate to="/overview" replace />} />
-    </Routes>
+    <div className="app-shell">
+      <header className="topbar">
+        <Link className="brand" to="/overview" aria-label="CampusTwin home">
+          <span className="brand-mark"><Building2 size={18} strokeWidth={1.8} /></span>
+          <span className="brand-name">CampusTwin</span>
+          <span className="brand-divider" />
+          <span className="brand-project">Campus Resource Management</span>
+        </Link>
+        <div className="topbar-right">
+          <span className="model-state"><i />{USE_MOCK_DATA ? 'Mock API' : 'Live API'}</span>
+        </div>
+      </header>
+      <div className="app-layout">
+        <CampusNavigation />
+        <main className="app-route-content">
+          <Routes>
+            <Route path="/" element={<Navigate to="/overview" replace />} />
+            <Route path="/overview" element={<OverviewPage />} />
+            <Route path="/rooms" element={<RoomsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="*" element={<Navigate to="/overview" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
   )
 }
 
