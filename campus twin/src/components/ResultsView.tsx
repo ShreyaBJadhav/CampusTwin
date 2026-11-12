@@ -13,6 +13,15 @@ export function ResultsView({ result, schedule, onReset }: ResultsViewProps) {
   const partial = result.failed.length > 0
   return (
     <section className="results-view" aria-live="polite">
+      {result.impact && (
+        <div className="result-impact result-impact--compact" aria-label="Simulation impact">
+          <div><span>Students affected</span><strong>{result.impact.students_affected}</strong></div>
+          <div><span>Reallocated</span><strong>{result.impact.students_reallocated}</strong></div>
+          <div><span>Unplaced</span><strong>{result.impact.students_unplaced}</strong></div>
+          <div><span>Reallocation rate</span><strong>{(result.impact.reallocation_rate * 100).toFixed(1)}%</strong></div>
+        </div>
+      )}
+
       <div className={`result-banner${partial ? ' result-banner--partial' : ' result-banner--success'}`}>
         {partial ? <CircleAlert size={18} /> : <CircleCheck size={18} />}
         <div>
@@ -20,15 +29,6 @@ export function ResultsView({ result, schedule, onReset }: ResultsViewProps) {
           <span>{result.affected_count} classes impacted by this outage</span>
         </div>
       </div>
-
-      {result.impact && (
-        <div className="result-impact" aria-label="Simulation impact">
-          <div><span>Students affected</span><strong>{result.impact.students_affected}</strong></div>
-          <div><span>Reallocated</span><strong>{result.impact.students_reallocated}</strong></div>
-          <div><span>Unplaced</span><strong>{result.impact.students_unplaced}</strong></div>
-          <div><span>Reallocation rate</span><strong>{(result.impact.reallocation_rate * 100).toFixed(1)}%</strong></div>
-        </div>
-      )}
 
       <div className="result-section">
         <div className="result-section__heading"><span>Reallocated</span><strong>{result.reallocated.length}</strong></div>

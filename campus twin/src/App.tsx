@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, Building2, ChevronDown, Compass, LayoutDashboard, Map, Radio, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { Activity, Building2, Compass, LayoutDashboard, Map, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
 import { CAMPUS_BUILDINGS } from './constants/campus'
 import { STATUS_COLORS } from './constants/status'
@@ -156,7 +156,6 @@ function App() {
 
   const selectFloor = (floorNumber: number) => {
     setSelectedFloor(floorNumber)
-    setSelectedRoomId(null)
     setViewMode('floor')
   }
 
@@ -213,7 +212,6 @@ function App() {
         <div className="topbar-right">
           <span className="model-state"><i />MODEL ONLINE</span>
           <span className="topbar-divider" />
-          <span className="term-label">FALL TERM <ChevronDown size={13} /></span>
           <button type="button" className="icon-button topbar-reset" onClick={() => { resetSimulation(); resetView() }} title="Reset view and simulation" aria-label="Reset view and simulation"><RotateCcw size={15} /></button>
         </div>
       </header>
@@ -225,7 +223,6 @@ function App() {
         </div>
         <div className="workspace-meta">
           <span className="meta-chip"><Activity size={14} />ROOM UTILIZATION</span>
-          <span className="meta-timestamp"><Radio size={12} />{loading ? 'SYNCING DATA' : loadError ? 'DATA UNAVAILABLE' : USE_MOCK_DATA ? 'MOCK DATA · LIVE MODEL' : 'LIVE API · LIVE MODEL'}</span>
         </div>
       </div>
 
@@ -259,6 +256,7 @@ function App() {
               {loading && <div className="scene-message"><span className="loader" />Syncing campus model</div>}
               {!loading && loadError && <div className="scene-message scene-message--error">{loadError}</div>}
               {!loading && !loadError && rooms.length === 0 && <div className="scene-message">No rooms are available for this campus.</div>}
+              {viewMode === 'floor' && <div className="floor-layout-note">Floor layout is illustrative</div>}
               <div className="scene-overlay scene-overlay--left">
                 <div className="scene-coordinates">CAMPUS GRID <span>35.682 / -78.714</span></div>
                 <div className="scene-legend">
@@ -269,8 +267,8 @@ function App() {
                 <span className="north-indicator">N <b>↑</b></span>
                 <span className="scene-scale"><i />200 m</span>
               </div>
-              {simulation && simulation.unavailable_room_ids.length > 0 && (
-                <div className="outage-toast"><span className="outage-pulse" />OUTAGE LAYER <strong>{simulation.unavailable_room_ids.length} ROOMS</strong></div>
+              {simulation && (
+                <div className="outage-toast"><span className="outage-pulse" />OUTAGE LAYER <strong>{simulation.unavailable_room_ids.length} {simulation.unavailable_room_ids.length === 1 ? 'ROOM' : 'ROOMS'}</strong></div>
               )}
             </div>
             <div className="scene-footer">
@@ -297,8 +295,8 @@ function App() {
             {(activeSection === 'overview' || activeSection === 'utilization') && activeTab === 'dashboard' && <DashboardPanel summary={summary} rooms={rooms} utilizations={utilizations} statuses={statuses} loading={loading} error={loadError} onFocusRoom={focusRoom} />}
             {activeSection === 'buildings' && activeTab === 'room' && selectedBuilding && viewMode === 'building' && (
               <>
-                <BuildingInfoPanel building={selectedBuilding} rooms={rooms} floorLayouts={floorLayouts} onExploreFloors={exploreFloors} />
-                {selectedRoom && <RoomDetail building={selectedBuilding} rooms={[selectedRoom]} selectedRoom={selectedRoom} buildingName={selectedBuilding.name} onSelectRoom={selectRoom} onUpdateOccupancy={changeRoomOccupancy} loading={loading} error={loadError} />}
+                <BuildingInfoPanel building={selectedBuilding} rooms={rooms} statuses={statuses} floorLayouts={floorLayouts} onExploreFloors={exploreFloors} />
+                {selectedRoom && <RoomDetail building={selectedBuilding} rooms={[selectedRoom]} statuses={statuses} selectedRoom={selectedRoom} buildingName={selectedBuilding.name} onSelectRoom={selectRoom} onUpdateOccupancy={changeRoomOccupancy} loading={loading} error={loadError} />}
               </>
             )}
             {activeSection === 'buildings' && activeTab === 'room' && selectedBuilding && (viewMode === 'floors' || viewMode === 'floor') && (
@@ -306,6 +304,7 @@ function App() {
                 building={selectedBuilding}
                 floors={floorLayouts.filter((floor) => floor.building_id === selectedBuilding.id)}
                 rooms={rooms}
+                statuses={statuses}
                 selectedFloor={selectedFloor}
                 selectedRoom={selectedRoom}
                 viewMode={viewMode}
@@ -319,10 +318,10 @@ function App() {
                 onReturnToCampus={returnToCampus}
               />
             )}
-            {activeSection === 'buildings' && activeTab === 'room' && !selectedBuilding && viewMode !== 'campus' && <RoomDetail building={null} rooms={rooms} selectedRoom={null} onSelectRoom={selectRoom} onUpdateOccupancy={changeRoomOccupancy} loading={loading} error={loadError} />}
+            {activeSection === 'buildings' && activeTab === 'room' && !selectedBuilding && viewMode !== 'campus' && <RoomDetail building={null} rooms={rooms} statuses={statuses} selectedRoom={null} onSelectRoom={selectRoom} onUpdateOccupancy={changeRoomOccupancy} loading={loading} error={loadError} />}
             {activeSection === 'simulation' && activeTab === 'simulate' && <WhatIfPanel rooms={rooms} buildings={buildings} schedule={schedule} result={simulation} running={simulationRunning} error={simulationError ?? loadError} onRun={runSimulation} onReset={resetSimulation} />}
           </div>
-          <footer className="panel-footer"><span>CAMPUSTWIN <b>0.1.0</b></span><span>ROLE A / FRONTEND + 3D</span></footer>
+          <footer className="panel-footer"><span>CAMPUSTWIN <b>0.1.0</b></span></footer>
         </aside>
       </section>
       <footer className="app-footer"><span>Digital infrastructure for campus decisions.</span><span>DATA SOURCE <b>{loadError ? 'OFFLINE' : USE_MOCK_DATA ? 'MOCK API' : 'LIVE API'}</b></span></footer>

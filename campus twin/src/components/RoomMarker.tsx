@@ -42,11 +42,11 @@ export function RoomMarker({ room, position, status, affected, receiving = false
       </mesh>
       <mesh position={[0, 0.15, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.18, 8]} />
-        <meshStandardMaterial color={affected ? '#202829' : receiving ? '#80d9a4' : color} roughness={0.72} />
+        <meshStandardMaterial color={color} roughness={0.72} />
       </mesh>
       <mesh position={[0, 0.18, 0]}>
         <sphereGeometry args={[0.075, 8, 6]} />
-        <meshBasicMaterial color={affected ? '#ef6969' : receiving ? '#80d9a4' : color} />
+        <meshBasicMaterial color={color} />
       </mesh>
       {affected && (
         <mesh position={[0, 0.21, 0]} rotation={[-Math.PI / 2, 0, 0]}>

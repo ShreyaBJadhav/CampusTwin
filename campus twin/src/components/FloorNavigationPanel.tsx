@@ -1,11 +1,12 @@
 import { ArrowLeft, ArrowRight, ChevronRight, MapPin } from 'lucide-react'
-import type { CampusBuilding, FloorLayout, Room, RoomUtilization } from '../types/campus'
+import type { CampusBuilding, FloorLayout, Room, RoomStatus, RoomUtilization } from '../types/campus'
 import { RoomDetail } from './RoomDetail'
 
 interface FloorNavigationPanelProps {
   building: CampusBuilding
   floors: FloorLayout[]
   rooms: Room[]
+  statuses: Record<string, RoomStatus>
   selectedFloor: number | null
   selectedRoom: RoomUtilization | null
   viewMode: 'floors' | 'floor'
@@ -23,6 +24,7 @@ export function FloorNavigationPanel({
   building,
   floors,
   rooms,
+  statuses,
   selectedFloor,
   selectedRoom,
   viewMode,
@@ -79,7 +81,8 @@ export function FloorNavigationPanel({
               <RoomDetail
                 building={building}
                 rooms={floorRooms}
-                selectedRoom={selectedRoom}
+                statuses={statuses}
+                selectedRoom={floorRooms.some((room) => room.id === selectedRoom?.id) ? selectedRoom : null}
                 buildingName={building.name}
                 floorNumber={activeLayout.floor_number}
                 onSelectRoom={onSelectRoom}

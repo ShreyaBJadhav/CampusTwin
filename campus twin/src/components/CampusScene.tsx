@@ -42,16 +42,31 @@ function markerPosition(room: Room, rooms: Room[], buildings: CampusBuilding[]):
   return [building.position[0] + x, 0.3, building.position[2] + building.size[2] / 2 + 0.95]
 }
 
-function CameraRig({ target, controlsRef, overview, resetToken }: {
+function buildingWorstStatus(building: CampusBuilding, rooms: Room[], statuses: Record<string, RoomStatus>): RoomStatus {
+  const priority: Record<RoomStatus, number> = { low: 0, normal: 1, high: 2, overloaded: 3 }
+  return rooms
+    .filter((room) => building.source_building_ids.includes(room.building_id))
+    .reduce<RoomStatus>((worst, room) => {
+      const status = statuses[room.id] ?? 'low'
+      return priority[status] > priority[worst] ? status : worst
+    }, 'low')
+}
+
+function CameraRig({ target, controlsRef, overview, overviewCenter, overviewRadius, resetToken }: {
   target: [number, number, number]
   controlsRef: React.RefObject<OrbitControlsImpl | null>
   overview: boolean
+  overviewCenter: [number, number]
+  overviewRadius: number
   resetToken: number
 }) {
   const { camera, size } = useThree()
   const moving = useRef(true)
-  const [targetX, targetY, targetZ] = target
-  const framing = overview ? (size.width / size.height < 0.85 ? 2.2 : size.width / size.height < 1.35 ? 1.65 : 1.25) : 1
+  const aspectFraming = size.width / size.height < 0.85 ? 2.2 : size.width / size.height < 1.35 ? 1.65 : 1.25
+  const fitScale = overviewRadius / Math.sin((42 * Math.PI / 180) / 2) / 15.5 * 1.08
+  const framing = overview ? Math.max(aspectFraming, fitScale) : 1
+  const cameraTarget: [number, number, number] = overview ? [overviewCenter[0], target[1], overviewCenter[1]] : target
+  const [targetX, targetY, targetZ] = cameraTarget
 
   useEffect(() => {
     moving.current = true
@@ -94,6 +109,16 @@ function CampusContents(props: CampusSceneProps) {
     ]
     : null
   const overview = props.viewMode === 'campus'
+  const overviewCenter: [number, number] = props.buildings.length
+    ? props.buildings.reduce((sum, building) => [
+      sum[0] + building.position[0] / props.buildings.length,
+      sum[1] + building.position[2] / props.buildings.length,
+    ], [0, 0] as [number, number])
+    : [0, 0]
+  const overviewRadius = props.buildings.reduce((radius, building) => {
+    const [width, height, depth] = building.size
+    return Math.max(radius, Math.hypot(building.position[0] - overviewCenter[0], building.position[2] - overviewCenter[1]) + Math.hypot(width / 2, height / 2, depth / 2))
+  }, 0)
   const focusTarget: [number, number, number] = props.viewMode === 'floor' && selectedRoomPlanPosition
     ? selectedRoomPlanPosition
     : focusedRoomPosition && props.viewMode === 'campus'
@@ -110,8 +135,8 @@ function CampusContents(props: CampusSceneProps) {
       <ambientLight intensity={1.3} />
       <directionalLight position={[10, 15, 9]} intensity={2.1} />
       <hemisphereLight args={['#d1dfd2', '#44524b', 0.75]} />
-      <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} resetToken={props.cameraResetToken} />
-      <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={42} maxPolarAngle={Math.PI / 2.05} />
+      <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} overviewCenter={overviewCenter} overviewRadius={overviewRadius} resetToken={props.cameraResetToken} />
+      <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={70} maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <planeGeometry args={[42, 32]} />
         <meshStandardMaterial color="#1a2422" roughness={0.95} />
@@ -126,6 +151,7 @@ function CampusContents(props: CampusSceneProps) {
             <Building
               key={building.id}
               building={building}
+              status={buildingWorstStatus(building, props.rooms, props.statuses)}
               selected={building.id === props.selectedBuildingId}
               affected={props.rooms.some((room) => building.source_building_ids.includes(room.building_id) && props.unavailableRoomIds.includes(room.id))}
               onSelect={props.onSelectBuilding}
@@ -165,6 +191,7 @@ function CampusContents(props: CampusSceneProps) {
         <>
           <Building
             building={selectedBuilding}
+            status={buildingWorstStatus(selectedBuilding, props.rooms, props.statuses)}
             selected
             affected={props.rooms.some((room) => selectedBuilding.source_building_ids.includes(room.building_id) && props.unavailableRoomIds.includes(room.id))}
             onSelect={props.onSelectBuilding}

@@ -1,17 +1,20 @@
 import { Text } from '@react-three/drei'
-import type { CampusBuilding as CampusBuildingData } from '../types/campus'
+import type { CampusBuilding as CampusBuildingData, RoomStatus } from '../types/campus'
+import { STATUS_COLORS } from '../constants/status'
 
 interface BuildingProps {
   building: CampusBuildingData
+  status: RoomStatus
   selected: boolean
   affected: boolean
   onSelect: (buildingId: string) => void
 }
 
-export function Building({ building, selected, affected, onSelect }: BuildingProps) {
+export function Building({ building, status, selected, affected, onSelect }: BuildingProps) {
   const [width, height, depth] = building.size
   const windowRows = Math.max(2, building.floors)
   const windowColumns = 4
+  const statusColor = STATUS_COLORS[status]
 
   return (
     <group
@@ -29,7 +32,7 @@ export function Building({ building, selected, affected, onSelect }: BuildingPro
       </mesh>
       <mesh position={[0, height / 2 + 0.2, 0]} castShadow receiveShadow>
         <boxGeometry args={[width, height, depth]} />
-        <meshStandardMaterial color={affected ? '#293333' : building.tone} roughness={0.82} />
+        <meshStandardMaterial color={statusColor} emissive={statusColor} emissiveIntensity={selected ? 0.12 : 0.06} roughness={0.82} />
       </mesh>
       <mesh position={[0, height + 0.24, 0]} castShadow>
         <boxGeometry args={[width + 0.12, 0.18, depth + 0.12]} />

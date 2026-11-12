@@ -33,6 +33,7 @@ export function DashboardPanel({ summary, rooms, utilizations, statuses, loading
     cursor += activeRoomCount ? (summary.status_counts[status] / activeRoomCount) * 100 : 0
     return `${STATUS_COLORS[status]} ${start}% ${cursor}%`
   }).join(', ')
+  const overloadedRooms = [...summary.overloaded_rooms].sort((left, right) => right.percentage - left.percentage)
 
   return (
     <div className="dashboard-panel">
@@ -91,11 +92,11 @@ export function DashboardPanel({ summary, rooms, utilizations, statuses, loading
 
       <section className="panel-section overloaded-section">
         <div className="section-title"><div><p className="eyebrow">Attention required</p><h3>Overloaded rooms</h3></div><span className="section-count section-count--alert">{summary.overloaded_rooms.length}</span></div>
-        {summary.overloaded_rooms.length === 0 ? (
+        {overloadedRooms.length === 0 ? (
           <div className="inline-empty">All rooms are within the monitored range.</div>
         ) : (
           <div className="overloaded-list">
-            {summary.overloaded_rooms.map((room) => (
+            {overloadedRooms.map((room) => (
               <button className="overloaded-row" key={room.id} type="button" onClick={() => onFocusRoom(room.id)}>
                 <span className="overloaded-row__alert" style={{ color: STATUS_COLORS[statuses[room.id] ?? room.status] }}><TriangleAlert size={16} /></span>
                 <span className="overloaded-row__details"><strong>{room.id}</strong><small>{room.building_id}</small></span>

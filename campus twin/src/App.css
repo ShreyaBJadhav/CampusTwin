@@ -65,6 +65,7 @@
 .outage-toast { position: absolute; z-index: 3; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid rgba(239, 105, 105, 0.45); border-radius: 3px; color: #ffc1b8; background: rgba(41, 27, 27, 0.9); font: 9px var(--mono); animation: rise-in 240ms ease-out both; }
 .outage-toast strong { color: #ffe2db; font-weight: 500; }
 .outage-pulse { width: 6px; height: 6px; border-radius: 50%; background: #ef6969; box-shadow: 0 0 0 4px rgba(239, 105, 105, 0.14); animation: pulse 1.6s ease-in-out infinite; }
+.floor-layout-note { position: absolute; z-index: 2; bottom: 14px; left: 14px; padding: 8px 10px; border: 1px solid rgba(183, 195, 186, 0.25); border-radius: 3px; color: #d2ddd4; background: rgba(17, 24, 22, 0.9); font-size: 12px; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(239, 105, 105, 0.02); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .scene-footer { min-height: 37px; justify-content: space-between; padding: 0 14px; border-top: 1px solid var(--line-soft); color: #b7c0b8; font-size: 8px; }
@@ -172,9 +173,11 @@
 .occupancy-update label { color: #8e9c91; font: 8px var(--mono); text-transform: uppercase; }
 .occupancy-update > div { display: flex; gap: 7px; }
 .occupancy-update input { min-width: 0; flex: 1; padding: 8px; border: 1px solid #3c4941; border-radius: 3px; color: #e2e9e0; background: #18211d; font: 11px var(--mono); }
-.occupancy-update button { min-width: 62px; padding: 0 11px; border: 1px solid #52685a; border-radius: 3px; color: #d3e2d5; background: #27382d; font-size: 9px; cursor: pointer; }
+.occupancy-update button { min-width: 62px; padding: 0 11px; border: 1px solid var(--accent); border-radius: 3px; color: #102023; background: var(--accent); font-size: 9px; cursor: pointer; }
 .occupancy-update button:disabled, .occupancy-update input:disabled { opacity: 0.6; cursor: wait; }
 .occupancy-update p { margin: 0; color: #ff9c91; font: 9px var(--mono); }
+.occupancy-update__warning { color: #f0b849 !important; }
+.occupancy-update__success { color: #65c995 !important; }
 .capacity-warning { gap: 8px; margin-top: 11px; padding: 9px; border: 1px solid rgba(239, 105, 105, 0.35); border-radius: 2px; color: #ff9c91; background: rgba(239, 105, 105, 0.075); font-size: 10px; }
 .empty-state--compact { min-height: 78px; margin-top: 13px; font-size: 10px; }
 .building-info-panel, .floor-navigation-panel { min-height: 100%; padding: 20px 19px 22px; animation: panel-enter 240ms ease-out both; }
@@ -188,6 +191,10 @@
 .building-stat-grid article > span { display: flex; align-items: center; gap: 6px; color: #92a4a7; font-size: 9px; }
 .building-stat-grid article svg { color: #62cfdf; }
 .building-stat-grid article strong { color: #e5eeee; font: 16px var(--mono); }
+.building-status-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+.building-status-counts > span { display: flex; align-items: center; gap: 6px; padding: 7px; border: 1px solid color-mix(in srgb, var(--status-color), transparent 78%); border-radius: 3px; color: #b7c3ba; background: color-mix(in srgb, var(--status-color), transparent 94%); font-size: 12px; }
+.building-status-counts i { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--status-color); }
+.building-status-counts strong { margin-left: auto; color: var(--status-color); }
 .building-utilization { margin-top: 15px; padding: 13px; border: 1px solid #2e3d43; border-radius: 3px; background: rgba(255, 255, 255, 0.015); }
 .building-utilization__label { display: flex; align-items: center; justify-content: space-between; color: #a8b4b3; font-size: 10px; }
 .building-utilization__label strong { font: 13px var(--mono); }
@@ -237,8 +244,8 @@
 .scenario-form select { width: 100%; height: 38px; padding: 0 10px; appearance: none; border: 1px solid #3b4841; border-radius: 3px; color: #e0e7df; background: #1b2521; font-size: 11px; cursor: pointer; }
 .scenario-form select:focus { border-color: #9ba978; }
 .scenario-form select option { color: #e4eae5; background: #1b2521; }
-.run-button { min-height: 39px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 5px; border: 1px solid #b9c17c; border-radius: 3px; color: #1a201a; background: #c4cc86; font-size: 11px; font-weight: 700; cursor: pointer; transition: background 140ms, transform 140ms; }
-.run-button:hover:not(:disabled) { background: #d4dc9a; transform: translateY(-1px); }
+.run-button { min-height: 39px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 5px; border: 1px solid var(--accent); border-radius: 3px; color: #102023; background: var(--accent); font-size: 11px; font-weight: 700; cursor: pointer; transition: background 140ms, transform 140ms; }
+.run-button:hover:not(:disabled), .occupancy-update button:hover:not(:disabled) { background: #83dae6; transform: translateY(-1px); }
 .button-spinner { width: 13px; height: 13px; border-color: rgba(25, 32, 26, 0.25); border-top-color: #253021; }
 .sim-error { padding: 9px; border: 1px solid rgba(239, 105, 105, 0.35); border-radius: 3px; color: #f2a39a; background: rgba(239, 105, 105, 0.06); font-size: 9px; }
 .limitations-popover { margin-top: 12px; border: 1px solid #354139; border-radius: 3px; background: rgba(255, 255, 255, 0.015); }
@@ -261,6 +268,7 @@
 .result-banner span { color: #b6918a; font-size: 8px; }
 .result-banner--success span { color: #87ae91; }
 .result-impact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.result-impact--compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 0; margin-bottom: 10px; }
 .result-impact div { display: grid; gap: 4px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 3px; background: rgba(149, 170, 156, 0.035); }
 .result-impact span { color: #8d9b90; font: 8px var(--mono); }
 .result-impact strong { color: #d3e2d5; font-size: 13px; font-weight: 600; }
@@ -365,3 +373,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+.app-shell :where(*) { font-family: 'Manrope', 'Trebuchet MS', sans-serif !important; }
+.app-shell :where(.building-code, .overloaded-row__details strong, .room-list-row__name strong, .room-inspector__top h3, .result-route__class, .result-route__rooms) { font-family: var(--mono) !important; }
+.app-shell :where(.brand-name, .brand-project, .term-label, .model-state, .title-kicker, .meta-chip, .meta-timestamp, .campus-navigation__title, .campus-navigation__footer, .campus-navigation__item, .scene-topline, .scene-tools, .scene-coordinates, .scene-legend, .scene-north, .north-indicator, .scene-scale, .outage-toast, .scene-footer, .scene-footer-right, .scene-caption, .building-label, .building-code, .panel-tab, .eyebrow, .live-indicator, .stat-card__label, .stat-card > small, .section-count, .donut-chart__hole span, .status-legend__row, .status-legend__row strong, .overloaded-row__details strong, .overloaded-row__details small, .overloaded-row__value, .inline-empty, .empty-state, .skipped-row, .panel-footer, .panel-state, .room-list-row__name strong, .room-list-row__name small, .room-list-row__occupancy, .status-badge, .room-metrics dt, .room-metrics dd small, .occupancy-update label, .occupancy-update input, .occupancy-update button, .occupancy-update p, .capacity-warning, .empty-state--compact, .building-profile small, .building-stat-grid article > span, .building-stat-grid article strong, .building-utilization__label, .building-utilization__label strong, .building-utilization > small, .building-note, .floor-breadcrumb, .back-button, .floor-choice__number, .floor-choice__label strong, .floor-choice__label small, .floor-hint, .floor-room-section__heading, .building-directory-row__text strong, .building-directory-row__text small, .simulation-mark, .field-label, .scenario-form select, .run-button, .sim-error, .limitations-popover summary, .summary-chevron, .limitations-content, .results-placeholder, .result-banner strong, .result-banner span, .result-impact span, .result-impact strong, .result-section__heading, .result-section__heading strong, .result-route__class, .result-route__rooms, .result-empty, .failed-row strong, .failed-row small, .reset-button, .reset-link, .app-footer) { font-size: 12px !important; }
+.app-shell :where(.brand-project, .title-kicker, .meta-timestamp, .campus-navigation__title, .campus-navigation__footer, .scene-tools, .scene-coordinates, .scene-legend, .scene-scale, .scene-caption, .scene-footer-right, .eyebrow, .stat-card > small, .overloaded-row__details small, .inline-empty, .empty-state, .skipped-row span, .panel-footer, .room-list-row__name small, .room-metrics dt, .room-metrics dd small, .occupancy-update label, .building-profile small, .building-stat-grid article > span, .building-utilization__label, .building-utilization > small, .building-note, .floor-breadcrumb, .floor-choice__label small, .floor-hint, .floor-room-section__heading, .building-directory-row__text small, .field-label, .sim-error, .limitations-popover summary, .limitations-content, .results-placeholder, .result-banner span, .result-impact span, .result-section__heading, .result-empty, .failed-row small, .reset-link, .app-footer) { color: #b7c3ba; }
