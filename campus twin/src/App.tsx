@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Activity, Building2, Compass, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
@@ -13,10 +13,20 @@ import { RoomDetail } from './components/RoomDetail'
 import { WhatIfPanel } from './components/WhatIfPanel'
 import { RoomsPage } from './components/RoomsPage'
 import { AboutPage } from './components/AboutPage'
-import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, RoomUtilization, ScheduleEntry, WhatIfResult } from './types/campus'
+import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, RoomUtilization, ScheduleEntry, SimulationRun, SimulationSelection } from './types/campus'
 import './App.css'
 
 type PanelTab = 'operations' | 'simulation'
+
+function getTargetRoomIds(selection: SimulationSelection, rooms: Room[], buildings: CampusBuilding[]): string[] {
+  if (selection.mode === 'building') {
+    const building = buildings.find((item) => item.id === selection.targetId)
+    return building ? rooms.filter((room) => building.source_building_ids.includes(room.building_id)).map((room) => room.id) : []
+  }
+  const room = rooms.find((item) => item.id === selection.targetId)
+  return room && (selection.mode !== 'lab' || room.type === 'lab') ? [room.id] : []
+}
+
 function OverviewPage() {
   const [rooms, setRooms] = useState<Room[]>([])
   const [utilizations, setUtilizations] = useState<Record<string, Pick<RoomUtilization, 'percentage' | 'status' | 'warning'>>>({})
@@ -31,10 +41,13 @@ function OverviewPage() {
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null)
   const [selectedFloor, setSelectedFloor] = useState<number | null>(null)
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null)
-  const [simulation, setSimulation] = useState<WhatIfResult | null>(null)
+  const [scenarioSelection, setScenarioSelection] = useState<SimulationSelection>({ mode: 'room', targetId: 'classroom-101' })
+  const [activeSimulation, setActiveSimulation] = useState<SimulationRun | null>(null)
+  const [simulationHistory, setSimulationHistory] = useState<SimulationRun[]>([])
   const [simulationError, setSimulationError] = useState<string | null>(null)
   const [simulationRunning, setSimulationRunning] = useState(false)
   const [cameraResetToken, setCameraResetToken] = useState(0)
+  const simulationRunId = useRef(0)
 
   useEffect(() => {
     let active = true
@@ -72,6 +85,8 @@ function OverviewPage() {
   const statuses = Object.fromEntries(Object.entries(utilizationById).map(([id, room]) => [id, room.status])) as Record<string, RoomStatus>
   const selectedRoom = selectedRoomId ? utilizationById[selectedRoomId] ?? null : null
   const selectedBuilding = buildings.find((building) => building.id === selectedBuildingId) ?? null
+  const simulation = activeSimulation?.result ?? null
+  const previewRoomIds = getTargetRoomIds(scenarioSelection, rooms, buildings)
   const unavailableRoomIds = simulation?.unavailable_room_ids ?? []
   const reallocatedRoomIds = simulation?.reallocated.map((allocation) => allocation.new_room_id) ?? []
   const routes = simulation?.reallocated.flatMap((allocation) => {
@@ -114,11 +129,23 @@ function OverviewPage() {
     setSummary(refreshedSummary)
   }
 
-  const runSimulation = async (selection: { unavailableRoomId?: string; unavailableBuildingId?: string }) => {
+  const runSimulation = async (selection: SimulationSelection) => {
     setSimulationRunning(true)
     setSimulationError(null)
+    setActiveSimulation(null)
     try {
-      setSimulation(await runWhatIf(selection))
+      const request = selection.mode === 'building'
+        ? { unavailableBuildingId: selection.targetId }
+        : { unavailableRoomId: selection.targetId }
+      const result = await runWhatIf(request)
+      const target = selection.mode === 'building'
+        ? buildings.find((building) => building.id === selection.targetId)?.name ?? selection.targetId
+        : selection.targetId
+      const modeLabel = selection.mode === 'building' ? 'Building outage' : selection.mode === 'lab' ? 'Lab outage' : 'Room outage'
+      const run: SimulationRun = { ...selection, id: ++simulationRunId.current, label: `${modeLabel} · ${target}`, result }
+      setActiveSimulation(run)
+      setSimulationHistory((history) => [run, ...history].slice(0, 3))
+      setScenarioSelection(selection)
       setSelectedBuildingId(null)
       setSelectedFloor(null)
       setSelectedRoomId(null)
@@ -127,15 +154,21 @@ function OverviewPage() {
       setCameraResetToken((value) => value + 1)
     } catch (cause) {
       setSimulationError(cause instanceof Error ? cause.message : 'Unable to run this simulation.')
-      setSimulation(null)
     } finally {
       setSimulationRunning(false)
     }
   }
 
-  const resetSimulation = () => {
-    setSimulation(null)
+  const selectSimulationHistory = (run: SimulationRun) => {
+    setActiveSimulation(run)
+    setScenarioSelection({ mode: run.mode, targetId: run.targetId })
     setSimulationError(null)
+    setSelectedBuildingId(null)
+    setSelectedFloor(null)
+    setSelectedRoomId(null)
+    setViewMode('campus')
+    setActiveTab('simulation')
+    setCameraResetToken((value) => value + 1)
   }
 
   const resetView = () => {
@@ -205,6 +238,7 @@ function OverviewPage() {
                 selectedBuildingId={selectedBuildingId}
                 selectedRoomId={selectedRoomId}
                 unavailableRoomIds={unavailableRoomIds}
+                previewRoomIds={activeTab === 'simulation' ? previewRoomIds : []}
                 reallocatedRoomIds={reallocatedRoomIds}
                 routes={routes}
                 onSelectBuilding={selectBuilding}
@@ -226,7 +260,7 @@ function OverviewPage() {
                 <span className="scene-scale"><i />200 m</span>
               </div>
               {simulation && (
-                <div className="outage-toast"><span className="outage-pulse" />OUTAGE LAYER <strong>{simulation.unavailable_room_ids.length} {simulation.unavailable_room_ids.length === 1 ? 'ROOM' : 'ROOMS'}</strong></div>
+                <div className="outage-toast"><span className="outage-pulse" />OUTAGE LAYER <strong>{simulation.unavailable_room_ids.length} {simulation.unavailable_room_ids.length === 1 ? 'room' : 'rooms'}</strong></div>
               )}
             </div>
             <div className="scene-footer">
@@ -237,7 +271,7 @@ function OverviewPage() {
           <div className="scene-caption"><span>INTERACTIVE SITE MODEL</span><span>{viewMode === 'campus' ? 'Click a building to inspect rooms · Drag to orbit' : 'Click a floor or room to inspect · Drag to orbit'}</span></div>
         </div>
 
-        <aside className="side-panel">
+        <aside className={`side-panel${!buildingSelected && activeTab === 'simulation' ? ' side-panel--simulation' : ''}`}>
           {!buildingSelected && (
             <div className="panel-tabs" role="tablist" aria-label="Campus panels">
               {tabs.map(({ id, label, icon: Icon }) => (
@@ -291,11 +325,23 @@ function OverviewPage() {
               )}
             </div>
           ) : (
-            <div className="panel-content" id="panel-content" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+            <div className={`panel-content${activeTab === 'simulation' ? ' panel-content--simulation' : ''}`} id="panel-content" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
               {activeTab === 'operations' ? (
                 <DashboardPanel summary={summary} rooms={rooms} utilizations={utilizations} statuses={statuses} loading={loading} error={loadError} onFocusRoom={focusRoom} />
               ) : (
-                <WhatIfPanel rooms={rooms} buildings={buildings} schedule={schedule} result={simulation} running={simulationRunning} error={simulationError ?? loadError} onRun={runSimulation} onReset={resetSimulation} />
+                <WhatIfPanel
+                  rooms={rooms}
+                  buildings={buildings}
+                  schedule={schedule}
+                  selection={scenarioSelection}
+                  onSelectionChange={setScenarioSelection}
+                  result={activeSimulation}
+                  history={simulationHistory}
+                  onSelectHistory={selectSimulationHistory}
+                  running={simulationRunning}
+                  error={simulationError ?? loadError}
+                  onRun={runSimulation}
+                />
               )}
             </div>
           )}

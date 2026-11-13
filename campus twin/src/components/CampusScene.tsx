@@ -26,6 +26,7 @@ interface CampusSceneProps {
   selectedBuildingId: string | null
   selectedRoomId: string | null
   unavailableRoomIds: string[]
+  previewRoomIds: string[]
   reallocatedRoomIds: string[]
   routes: SceneRoute[]
   onSelectBuilding: (buildingId: string) => void
@@ -254,6 +255,7 @@ function CampusContents(props: CampusSceneProps) {
           {props.rooms.map((room) => {
             const visible = props.buildings.find((building) => building.id === props.selectedBuildingId)?.source_building_ids.includes(room.building_id)
               || props.unavailableRoomIds.includes(room.id)
+              || props.previewRoomIds.includes(room.id)
               || routeRoomIds.has(room.id)
               || room.id === props.selectedRoomId
             if (!visible) return null
@@ -264,6 +266,7 @@ function CampusContents(props: CampusSceneProps) {
                 position={markerPosition(room, props.rooms, props.buildings)}
                 status={props.statuses[room.id] ?? 'low'}
                 affected={props.unavailableRoomIds.includes(room.id)}
+                preview={props.previewRoomIds.includes(room.id)}
                 receiving={props.reallocatedRoomIds.includes(room.id)}
                 selected={room.id === props.selectedRoomId}
                 onSelect={props.onSelectRoom}
@@ -297,6 +300,7 @@ function CampusContents(props: CampusSceneProps) {
               position={markerPosition(room, props.rooms, props.buildings)}
               status={props.statuses[room.id] ?? 'low'}
               affected={props.unavailableRoomIds.includes(room.id)}
+              preview={props.previewRoomIds.includes(room.id)}
               selected={room.id === props.selectedRoomId}
               onSelect={props.onSelectRoom}
             />

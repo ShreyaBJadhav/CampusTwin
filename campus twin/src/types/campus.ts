@@ -48,6 +48,19 @@ export interface WhatIfResult {
   }
 }
 
+export type SimulationMode = 'room' | 'building' | 'lab'
+
+export interface SimulationSelection {
+  mode: SimulationMode
+  targetId: string
+}
+
+export interface SimulationRun extends SimulationSelection {
+  id: number
+  label: string
+  result: WhatIfResult
+}
+
 export interface CampusBuilding {
   id: string
   name: string

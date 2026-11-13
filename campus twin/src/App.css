@@ -249,7 +249,18 @@
 .building-directory-row__text small { color: #8a9b9d; font: 8px var(--mono); }
 .building-directory-row > svg { color: #87bbc2; }
 .simulation-mark { gap: 6px; margin-top: 3px; color: #c4cc86; font: 8px var(--mono); }
+.scenario-section { margin-bottom: 12px; }
+.scenario-section__heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.scenario-section__heading h3 { margin: 0; color: #d8e0d9; font-size: 12px; font-weight: 600; }
+.scenario-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #3c4941; border-radius: 3px; color: #aeb9af; background: transparent; font-size: 10px; cursor: pointer; }
+.scenario-toggle:hover { border-color: #687a6d; color: #e1eadb; }
+.scenario-section.is-collapsed .scenario-section__heading { margin-bottom: 0; }
+.scenario-section.is-collapsed .scenario-toggle svg { transform: rotate(-90deg); }
 .scenario-form { display: grid; gap: 8px; }
+.scenario-presets { display: grid; grid-template-columns: 1fr; gap: 5px; margin-bottom: 3px; }
+.scenario-presets button { min-height: 32px; padding: 6px 9px; border: 1px solid #34463d; border-radius: 3px; color: #b9c9bf; text-align: left; background: rgba(149, 170, 156, 0.045); font-size: 10px; cursor: pointer; transition: background 150ms, border-color 150ms, color 150ms; }
+.scenario-presets button:hover:not(:disabled) { border-color: #6b8f79; color: #e4eee6; background: rgba(101, 201, 149, 0.09); }
+.scenario-presets button:disabled { opacity: 0.48; cursor: not-allowed; }
 .field-label { margin-top: 2px; color: #9aa79d; font-size: 8px; text-transform: uppercase; }
 .scenario-form select { width: 100%; height: 38px; padding: 0 10px; appearance: none; border: 1px solid #3b4841; border-radius: 3px; color: #e0e7df; background: #1b2521; font-size: 11px; cursor: pointer; }
 .scenario-form select:focus { border-color: #9ba978; }
@@ -298,6 +309,7 @@
 .failed-row > span:last-child { display: grid; gap: 1px; min-width: 0; }
 .failed-row strong { overflow: hidden; color: #d5ddd5; font-size: 9px; font-weight: 600; text-overflow: ellipsis; }
 .failed-row small { color: #a98782; font-size: 8px; }
+.failed-row .failed-row__detail { color: #d1a49d; }
 .reset-button, .reset-link { width: 100%; min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 13px; border: 1px solid #3c4941; border-radius: 3px; color: #abb7a9; background: #202a25; font-size: 9px; cursor: pointer; transition: border-color 140ms, color 140ms; }
 .reset-button:hover, .reset-link:hover { border-color: #7d8c78; color: #e1eadb; }
 .reset-link { min-height: 26px; margin-top: 6px; border: 0; background: transparent; color: #829086; font-size: 8px; }
@@ -445,3 +457,79 @@
 .app-shell :where(.building-code, .overloaded-row__details strong, .room-list-row__name strong, .room-inspector__top h3, .result-route__class, .result-route__rooms) { font-family: var(--mono) !important; }
 .app-shell :where(.brand-name, .brand-project, .term-label, .model-state, .title-kicker, .meta-chip, .meta-timestamp, .campus-navigation__title, .campus-navigation__footer, .campus-navigation__item, .scene-topline, .scene-tools, .scene-coordinates, .scene-legend, .scene-north, .north-indicator, .scene-scale, .outage-toast, .scene-footer, .scene-footer-right, .scene-caption, .building-label, .building-code, .panel-tab, .eyebrow, .live-indicator, .stat-card__label, .stat-card > small, .section-count, .donut-chart__hole span, .status-legend__row, .status-legend__row strong, .overloaded-row__details strong, .overloaded-row__details small, .overloaded-row__value, .inline-empty, .empty-state, .skipped-row, .panel-footer, .panel-state, .room-list-row__name strong, .room-list-row__name small, .room-list-row__occupancy, .status-badge, .room-metrics dt, .room-metrics dd small, .occupancy-update label, .occupancy-update input, .occupancy-update button, .occupancy-update p, .capacity-warning, .empty-state--compact, .building-profile small, .building-stat-grid article > span, .building-stat-grid article strong, .building-utilization__label, .building-utilization__label strong, .building-utilization > small, .building-note, .floor-breadcrumb, .back-button, .floor-choice__number, .floor-choice__label strong, .floor-choice__label small, .floor-hint, .floor-room-section__heading, .building-directory-row__text strong, .building-directory-row__text small, .simulation-mark, .field-label, .scenario-form select, .run-button, .sim-error, .limitations-popover summary, .summary-chevron, .limitations-content, .results-placeholder, .result-banner strong, .result-banner span, .result-impact span, .result-impact strong, .result-section__heading, .result-section__heading strong, .result-route__class, .result-route__rooms, .result-empty, .failed-row strong, .failed-row small, .reset-button, .reset-link, .app-footer) { font-size: 12px !important; }
 .app-shell :where(.brand-project, .title-kicker, .meta-timestamp, .campus-navigation__title, .campus-navigation__footer, .scene-tools, .scene-coordinates, .scene-legend, .scene-scale, .scene-caption, .scene-footer-right, .eyebrow, .stat-card > small, .overloaded-row__details small, .inline-empty, .empty-state, .skipped-row span, .panel-footer, .room-list-row__name small, .room-metrics dt, .room-metrics dd small, .occupancy-update label, .building-profile small, .building-stat-grid article > span, .building-utilization__label, .building-utilization > small, .building-note, .floor-breadcrumb, .floor-choice__label small, .floor-hint, .floor-room-section__heading, .building-directory-row__text small, .field-label, .sim-error, .limitations-popover summary, .limitations-content, .results-placeholder, .result-banner span, .result-impact span, .result-section__heading, .result-empty, .failed-row small, .reset-link, .app-footer) { color: #b7c3ba; }
+
+.panel-content--simulation { display: flex; min-height: 0 !important; overflow: hidden !important; flex-direction: column; }
+.side-panel--simulation { min-height: 0 !important; }
+.whatif-panel { width: 100%; height: 100%; min-height: 0; display: flex; overflow: hidden; flex-direction: column; gap: 12px; padding: 12px 16px; }
+.simulation-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+.simulation-heading h2 { margin: 0; color: var(--text); font-size: 18px; font-weight: 700; }
+.whatif-panel .simulation-mark { gap: 6px; color: var(--muted); font: 500 13px 'Manrope', sans-serif !important; }
+.simulation-quick-picks { display: flex; flex: 0 0 auto; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+.simulation-quick-picks button { min-width: max-content; min-height: 40px; flex: 0 0 auto; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--surface); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 160ms, border-color 160ms, color 160ms; }
+.simulation-quick-picks button:hover:not(:disabled), .simulation-quick-picks button.is-selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary), transparent 84%); }
+.simulation-quick-picks button:disabled { opacity: 0.48; cursor: not-allowed; }
+.simulation-scenario-card { display: grid; flex: 0 0 auto; grid-template-columns: minmax(0, 1fr) minmax(130px, 0.7fr); grid-template-areas: "segments segments" "label run" "target run" "preview preview"; gap: 4px 12px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.simulation-segmented { height: 40px; display: grid; grid-area: segments; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0; border: 0; border-radius: 8px; background: var(--bg); }
+.simulation-segmented button { min-width: 0; height: 40px; border: 1px solid transparent; border-radius: 6px; color: var(--muted); background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+.simulation-segmented button.is-active { border-color: color-mix(in srgb, var(--primary), transparent 48%); color: #fff; background: var(--primary); }
+.simulation-label { grid-area: label; align-self: end; color: var(--muted); font-size: 13px; font-weight: 600; }
+.simulation-target { width: 100%; min-width: 0; height: 40px; grid-area: target; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--bg); font-size: 13px; }
+.simulation-target option { color: var(--text); background: var(--surface); }
+.simulation-preview { grid-area: preview; align-self: center; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.whatif-panel .simulation-run-button { min-height: 40px; height: 40px; grid-area: run; align-self: center; margin: 0; border: 1px solid var(--primary); border-radius: 8px; color: #fff; background: var(--primary); font-size: 13px; font-weight: 700; }
+.whatif-panel .simulation-run-button:hover:not(:disabled) { border-color: #7779f5; color: #fff; background: #5558e8; transform: translateY(-1px); }
+.whatif-panel .button-spinner { border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+.simulation-collapsed-scenario { min-height: 40px; display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; }
+.simulation-scenario-card.is-collapsed { display: block; padding: 4px 10px; }
+.simulation-collapsed-scenario span { overflow: hidden; color: var(--text); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.simulation-collapsed-scenario button { min-width: 56px; height: 40px; border: 1px solid var(--line); border-radius: 8px; color: var(--primary); background: transparent; font-size: 13px; font-weight: 700; cursor: pointer; }
+.simulation-collapsed-scenario button:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary), transparent 88%); }
+.simulation-error { flex: 0 0 auto; padding: 10px 12px; border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 8px; color: #fecaca; background: rgba(248, 113, 113, 0.1); font-size: 13px; line-height: 1.4; }
+.simulation-loading { min-height: 100px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.simulation-results-scroll { min-height: 0; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; scrollbar-color: #3b4942 transparent; scrollbar-width: thin; }
+.simulation-results-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.simulation-results-scroll::-webkit-scrollbar-thumb { border-radius: 6px; background: #39473f; }
+.simulation-result { min-height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 0 1px 4px; }
+.simulation-outcome { min-height: 44px; display: flex; align-items: center; padding: 10px 12px; border: 1px solid rgba(52, 211, 153, 0.38); border-radius: 8px; color: #a7f3d0; background: rgba(52, 211, 153, 0.1); }
+.simulation-outcome.is-failed { border-color: rgba(248, 113, 113, 0.4); color: #fecaca; background: rgba(248, 113, 113, 0.1); }
+.simulation-outcome strong { font-size: 14px; font-weight: 700; }
+.simulation-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.simulation-stat-grid div { min-width: 0; min-height: 60px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.simulation-stat-grid span, .simulation-history h3, .simulation-history p { margin: 0; color: var(--muted); font-size: 13px !important; font-weight: 600; }
+.simulation-stat-grid strong { overflow: hidden; color: var(--text); font-size: 16px; font-weight: 700; text-overflow: ellipsis; }
+.simulation-progress { height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.simulation-progress span { height: 100%; display: block; border-radius: inherit; background: #34D399; transition: width 180ms ease; }
+.simulation-table-wrap { min-width: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.simulation-table { width: 100%; border-collapse: collapse; color: var(--text); font-size: 13px; text-align: left; }
+.simulation-table th, .simulation-table td { min-width: 70px; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.simulation-table th { position: sticky; z-index: 1; top: 0; color: var(--muted); background: var(--surface); font-size: 13px; font-weight: 700; }
+.simulation-table td { font-size: 13px; }
+.simulation-table tbody tr:last-child td { border-bottom: 0; }
+.simulation-table tbody tr.is-failed { color: #fecaca; background: rgba(248, 113, 113, 0.11); }
+.simulation-table tbody tr.is-failed td { border-bottom-color: rgba(248, 113, 113, 0.18); }
+.simulation-table td:first-child { font-weight: 700; }
+.simulation-table td small { display: block; min-width: 170px; margin-top: 4px; color: #fca5a5; font-size: 13px; font-weight: 500; line-height: 1.35; }
+.simulation-empty { min-height: 100%; display: grid; place-items: center; padding: 18px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 13px; text-align: center; }
+.simulation-empty--compact { min-height: 72px; }
+.simulation-history { flex: 0 0 auto; display: grid; gap: 8px; }
+.simulation-history.is-empty { grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.simulation-history h3 { color: var(--text); }
+.simulation-history p { font-weight: 400; }
+.simulation-history-list { display: flex; gap: 8px; overflow-x: auto; }
+.simulation-history-list button { min-width: 160px; min-height: 40px; display: flex; flex: 1 0 30%; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--surface); cursor: pointer; }
+.simulation-history-list button:hover, .simulation-history-list button.is-active { border-color: var(--primary); color: var(--text); background: color-mix(in srgb, var(--primary), transparent 90%); }
+.simulation-history-list button span { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.simulation-history-list button strong { flex: 0 0 auto; color: var(--text); font-size: 13px; }
+.whatif-panel .limitations-popover { flex: 0 0 auto; margin: 0; border-color: var(--line); border-radius: 8px; background: var(--surface); }
+.whatif-panel .limitations-popover summary { min-height: 40px; padding: 0 12px; color: var(--text); font-size: 13px !important; font-family: 'Manrope', 'Trebuchet MS', sans-serif; }
+.whatif-panel .limitations-popover summary svg { color: var(--muted); }
+.whatif-panel .limitations-content { gap: 8px; padding: 12px; color: var(--muted); font-size: 13px !important; font-family: 'Manrope', 'Trebuchet MS', sans-serif; }
+.whatif-panel .summary-chevron { font-size: 16px !important; }
+
+@media (max-width: 420px) {
+  .whatif-panel { padding-inline: 10px; }
+  .simulation-scenario-card { grid-template-columns: minmax(0, 1fr) 120px; gap: 8px; padding: 10px; }
+  .simulation-stat-grid { gap: 5px; }
+  .simulation-stat-grid div { padding: 6px; }
+  .simulation-table th, .simulation-table td { padding-inline: 6px; }
+}
