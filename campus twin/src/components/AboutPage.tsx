@@ -20,9 +20,19 @@ export function AboutPage() {
           <p className="about-page__copy">
             Utilization is calculated as occupancy divided by capacity, multiplied by 100. The live view uses the backend's room utilization result; room status colors and badges reflect that status. When occupancy exceeds capacity, the room is marked overloaded and the backend warning is shown.
           </p>
-          <p className="about-page__copy">
-            In a what-if simulation, classes in an unavailable room can be moved to another room of the same type with enough capacity. The smallest sufficient room is preferred.
-          </p>
+        </section>
+
+        <section className="about-section" aria-labelledby="allocation-rules">
+          <p className="eyebrow">Allocation rules</p>
+          <h2 id="allocation-rules">How rooms are selected</h2>
+          <ul>
+            <li>Only rooms of the same type are considered.</li>
+            <li>Room capacity must be at least the class size.</li>
+            <li>The smallest sufficient room is selected.</li>
+            <li>Classes are handled largest first.</li>
+            <li>Non-overloaded rooms are preferred; an overloaded room is used only as a fallback.</li>
+            <li>Each room is used once per simulation.</li>
+          </ul>
         </section>
 
         <section className="about-section" aria-labelledby="utilization-thresholds">
@@ -44,8 +54,10 @@ export function AboutPage() {
           <p className="eyebrow">What to keep in mind</p>
           <h2 id="known-limitations">Known limitations</h2>
           <ul>
-            <li>Allocation uses total capacity, not free seats.</li>
-            <li>No time slots are modeled, so double-booking protection only applies within one simulation run.</li>
+            <li>No time slots are modeled, so rooms cannot be shared across hours.</li>
+            <li>Allocation is a greedy heuristic, not an optimal solution.</li>
+            <li>Floors in the 3D view are an illustrative layout.</li>
+            <li>Occupancy is updated manually, not by sensors.</li>
           </ul>
         </section>
       </main>

@@ -1,20 +1,34 @@
-import { Text } from '@react-three/drei'
+import { useState } from 'react'
+import { Html, Text } from '@react-three/drei'
 import type { CampusBuilding as CampusBuildingData, RoomStatus } from '../types/campus'
-import { STATUS_COLORS } from '../constants/status'
+import { STATUS_COLORS, STATUS_LABELS } from '../constants/status'
 
 interface BuildingProps {
   building: CampusBuildingData
   status: RoomStatus
+  roomCount: number
+  utilization: number
   selected: boolean
   affected: boolean
   onSelect: (buildingId: string) => void
 }
 
-export function Building({ building, status, selected, affected, onSelect }: BuildingProps) {
+const BUILDING_STATUS_COLORS: Record<RoomStatus, string> = {
+  low: '#34D399',
+  normal: '#38BDF8',
+  high: '#FBBF24',
+  overloaded: '#F87171',
+}
+
+export function Building({ building, status, roomCount, utilization, selected, affected, onSelect }: BuildingProps) {
+  const [hovered, setHovered] = useState(false)
   const [width, height, depth] = building.size
   const windowRows = Math.max(2, building.floors)
   const windowColumns = 4
-  const statusColor = STATUS_COLORS[status]
+  const statusColor = BUILDING_STATUS_COLORS[status]
+  const ringThickness = 0.08
+  const ringHeight = 0.2
+  const ringY = ringHeight / 2
 
   return (
     <group
@@ -23,20 +37,48 @@ export function Building({ building, status, selected, affected, onSelect }: Bui
         event.stopPropagation()
         onSelect(building.id)
       }}
-      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
-      onPointerOut={() => { document.body.style.cursor = 'auto' }}
+      onPointerOver={() => {
+        setHovered(true)
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        setHovered(false)
+        document.body.style.cursor = 'auto'
+      }}
     >
-      <mesh position={[0, 0.1, 0]} receiveShadow>
-        <boxGeometry args={[width + 0.42, 0.2, depth + 0.42]} />
-        <meshStandardMaterial color={selected ? '#99bca7' : '#3b4845'} roughness={0.88} />
-      </mesh>
+      {hovered && (
+        <Html position={[0, height + 1.05, 0]} center style={{ pointerEvents: 'none' }}>
+          <div className="building-hover-tooltip" role="tooltip">
+            <strong className="building-hover-tooltip__name">{building.name}</strong>
+            <span>Rooms <b>{roomCount}</b></span>
+            <span>Utilization <b>{utilization.toFixed(1)}%</b></span>
+            <span>Worst status <b style={{ color: STATUS_COLORS[status] }}>{STATUS_LABELS[status]}</b></span>
+          </div>
+        </Html>
+      )}
+        <mesh position={[0, ringY, -(depth + 0.42) / 2]} receiveShadow>
+          <boxGeometry args={[width + 0.42, ringHeight, ringThickness]} />
+          <meshStandardMaterial color={statusColor} roughness={0.88} />
+        </mesh>
+        <mesh position={[0, ringY, (depth + 0.42) / 2]} receiveShadow>
+          <boxGeometry args={[width + 0.42, ringHeight, ringThickness]} />
+          <meshStandardMaterial color={statusColor} roughness={0.88} />
+        </mesh>
+        <mesh position={[-(width + 0.42) / 2, ringY, 0]} receiveShadow>
+          <boxGeometry args={[ringThickness, ringHeight, depth + 0.42]} />
+          <meshStandardMaterial color={statusColor} roughness={0.88} />
+        </mesh>
+        <mesh position={[(width + 0.42) / 2, ringY, 0]} receiveShadow>
+          <boxGeometry args={[ringThickness, ringHeight, depth + 0.42]} />
+          <meshStandardMaterial color={statusColor} roughness={0.88} />
+        </mesh>
       <mesh position={[0, height / 2 + 0.2, 0]} castShadow receiveShadow>
         <boxGeometry args={[width, height, depth]} />
-        <meshStandardMaterial color={statusColor} emissive={statusColor} emissiveIntensity={selected ? 0.12 : 0.06} roughness={0.82} />
+          <meshStandardMaterial color="#C9D3E3" roughness={0.82} />
       </mesh>
       <mesh position={[0, height + 0.24, 0]} castShadow>
         <boxGeometry args={[width + 0.12, 0.18, depth + 0.12]} />
-        <meshStandardMaterial color={affected ? '#414746' : '#9a9c83'} roughness={0.9} />
+          <meshStandardMaterial color={statusColor} roughness={0.9} />
       </mesh>
       {Array.from({ length: windowRows * windowColumns }, (_, index) => {
         const row = Math.floor(index / windowColumns)
@@ -46,7 +88,7 @@ export function Building({ building, status, selected, affected, onSelect }: Bui
         return (
           <mesh key={index} position={[x, y, depth / 2 + 0.012]}>
             <boxGeometry args={[0.28, 0.16, 0.025]} />
-            <meshStandardMaterial color={selected ? '#d9c98c' : '#93b0a7'} emissive={selected ? '#79672f' : '#334c47'} emissiveIntensity={0.35} />
+            <meshStandardMaterial color="#73839A" roughness={0.78} />
           </mesh>
         )
       })}

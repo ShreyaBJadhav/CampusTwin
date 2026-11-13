@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from 'react'
-import { Line, OrbitControls, Text } from '@react-three/drei'
+import { Grid, Line, OrbitControls, Text } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { ScheduleEntry, CampusBuilding, FloorLayout, Room, RoomStatus } from '../types/campus'
@@ -62,6 +62,16 @@ function buildingWorstStatus(building: CampusBuilding, rooms: Room[], statuses: 
     }, 'low')
 }
 
+function buildingMetrics(building: CampusBuilding, rooms: Room[]) {
+  const buildingRooms = rooms.filter((room) => building.source_building_ids.includes(room.building_id))
+  const capacity = buildingRooms.reduce((total, room) => total + room.capacity, 0)
+  const occupancy = buildingRooms.reduce((total, room) => total + room.occupancy, 0)
+  return {
+    roomCount: buildingRooms.length,
+    utilization: capacity > 0 ? occupancy / capacity * 100 : 0,
+  }
+}
+
 function buildingBounds(buildings: CampusBuilding[]): CampusBounds {
   const bounds: CampusBounds = {
     minX: Infinity,
@@ -112,8 +122,8 @@ function fitDistanceToBounds(bounds: CampusBounds, aspect: number): number {
     (bounds.minY + bounds.maxY) / 2,
     (bounds.minZ + bounds.maxZ) / 2,
   ]
-  const directionLength = Math.hypot(8.5, 8.2, 10)
-  const direction = [8.5 / directionLength, 8.2 / directionLength, 10 / directionLength]
+  const directionLength = Math.hypot(8.5, 11, 10)
+  const direction = [8.5 / directionLength, 11 / directionLength, 10 / directionLength]
   const forward = direction.map((value) => -value)
   const normalize = (vector: number[]) => {
     const length = Math.hypot(...vector)
@@ -161,8 +171,8 @@ function CameraRig({ target, controlsRef, overview, overviewBounds, resetToken }
     (overviewBounds.minY + overviewBounds.maxY) / 2,
     (overviewBounds.minZ + overviewBounds.maxZ) / 2,
   ]
-  const directionLength = Math.hypot(8.5, 8.2, 10)
-  const fitDistance = fitDistanceToBounds(overviewBounds, size.width / size.height)
+  const directionLength = Math.hypot(8.5, 11, 10)
+  const fitDistance = fitDistanceToBounds(overviewBounds, size.width / size.height) * 0.84
   const cameraTarget: [number, number, number] = overview ? overviewCenter : target
   const [targetX, targetY, targetZ] = cameraTarget
 
@@ -179,7 +189,7 @@ function CameraRig({ target, controlsRef, overview, overviewBounds, resetToken }
     const destination = overview
       ? {
         x: x + 8.5 / directionLength * fitDistance,
-        y: y + 8.2 / directionLength * fitDistance,
+        y: y + 11 / directionLength * fitDistance,
         z: z + 10 / directionLength * fitDistance,
       }
       : { x: x + 8.5, y: y + 8.2, z: z + 10 }
@@ -225,33 +235,47 @@ function CampusContents(props: CampusSceneProps) {
 
   return (
     <>
-      <color attach="background" args={['#121a1a']} />
-      <fog attach="fog" args={['#121a1a', 25, 48]} />
-      <ambientLight intensity={2} />
-      <directionalLight position={[10, 15, 9]} intensity={3} />
-      <hemisphereLight args={['#d1dfd2', '#44524b', 0.75]} />
+      <color attach="background" args={['#0E1729']} />
+      <fog attach="fog" args={['#0E1729', 25, 48]} />
+      <hemisphereLight args={['#f4f7ff', '#8392aa', 1.8]} />
+      <directionalLight position={[-8, 18, 8]} intensity={2.2} />
       <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} overviewBounds={overviewBounds} resetToken={props.cameraResetToken} />
       <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={70} maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <planeGeometry args={[42, 32]} />
-        <meshStandardMaterial color="#1a2422" roughness={0.95} />
+        <meshBasicMaterial color="#0E1729" />
       </mesh>
       {props.viewMode === 'campus' && (
         <>
-          <gridHelper args={[40, 40, '#31403b', '#26332f']} position={[0, 0.005, 0]} />
-          <mesh position={[0, 0.015, 0]}><boxGeometry args={[1.8, 0.025, 18]} /><meshStandardMaterial color="#72756b" roughness={1} /></mesh>
-          <mesh position={[0, 0.02, 0]}><boxGeometry args={[18, 0.025, 1.5]} /><meshStandardMaterial color="#72756b" roughness={1} /></mesh>
-          <mesh position={[0, 0.025, -0.2]}><boxGeometry args={[18, 0.025, 1.15]} /><meshStandardMaterial color="#838477" roughness={1} /></mesh>
-          {props.buildings.map((building) => (
-            <Building
-              key={building.id}
-              building={building}
-              status={buildingWorstStatus(building, props.rooms, props.statuses)}
-              selected={building.id === props.selectedBuildingId}
-              affected={props.rooms.some((room) => building.source_building_ids.includes(room.building_id) && props.unavailableRoomIds.includes(room.id))}
-              onSelect={props.onSelectBuilding}
-            />
-          ))}
+          <Grid
+            args={[42, 32]}
+            position={[0, 0.005, 0]}
+            cellSize={1}
+            cellThickness={0.18}
+            sectionSize={4}
+            sectionThickness={0.18}
+            cellColor="#8CA1C0"
+            sectionColor="#8CA1C0"
+            fadeDistance={30}
+            fadeStrength={1.5}
+          />
+          <mesh position={[0, 0.015, 0]}><boxGeometry args={[1.8, 0.025, 18]} /><meshBasicMaterial color="#2A3A57" /></mesh>
+          <mesh position={[0, 0.02, 0]}><boxGeometry args={[18, 0.025, 1.5]} /><meshBasicMaterial color="#2A3A57" /></mesh>
+          <mesh position={[0, 0.025, -0.2]}><boxGeometry args={[18, 0.025, 1.15]} /><meshBasicMaterial color="#2A3A57" /></mesh>
+          {props.buildings.map((building) => {
+            const metrics = buildingMetrics(building, props.rooms)
+            return (
+              <Building
+                key={building.id}
+                building={building}
+                status={buildingWorstStatus(building, props.rooms, props.statuses)}
+                {...metrics}
+                selected={building.id === props.selectedBuildingId}
+                affected={props.rooms.some((room) => building.source_building_ids.includes(room.building_id) && props.unavailableRoomIds.includes(room.id))}
+                onSelect={props.onSelectBuilding}
+              />
+            )
+          })}
           {props.rooms.map((room) => {
             const visible = props.buildings.find((building) => building.id === props.selectedBuildingId)?.source_building_ids.includes(room.building_id)
               || props.unavailableRoomIds.includes(room.id)
@@ -289,6 +313,7 @@ function CampusContents(props: CampusSceneProps) {
           <Building
             building={selectedBuilding}
             status={buildingWorstStatus(selectedBuilding, props.rooms, props.statuses)}
+            {...buildingMetrics(selectedBuilding, props.rooms)}
             selected
             affected={props.rooms.some((room) => selectedBuilding.source_building_ids.includes(room.building_id) && props.unavailableRoomIds.includes(room.id))}
             onSelect={props.onSelectBuilding}

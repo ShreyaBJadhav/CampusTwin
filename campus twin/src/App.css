@@ -46,6 +46,12 @@
 .nav-status-dot { width: 6px; height: 6px; display: inline-block; margin-right: 6px; border-radius: 50%; background: #65c995; box-shadow: 0 0 8px rgba(101, 201, 149, 0.5); }
 .scene-column { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .scene-frame { min-width: 0; min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #2b3733; border-radius: 4px; background: #141d1b; box-shadow: 0 20px 70px rgba(0, 0, 0, 0.15); }
+.building-chip-row { min-width: 0; min-height: 48px; display: flex; flex: 0 0 auto; align-items: center; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 8px 1px 0; scrollbar-color: #3b4942 transparent; scrollbar-width: thin; }
+.building-chip-row::-webkit-scrollbar { height: 5px; }
+.building-chip-row::-webkit-scrollbar-thumb { border-radius: 5px; background: #39473f; }
+.building-chip { min-width: max-content; min-height: 40px; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #243352; border-radius: 999px; color: #E6EAF2; background: #111B2E; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color 150ms, background 150ms; }
+.building-chip:hover, .building-chip.is-selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary), transparent 86%); }
+.building-chip i { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; }
 .scene-topline { min-height: 39px; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid var(--line-soft); color: #9ca99f; font-size: 9px; }
 .scene-topline > div:first-child { display: flex; align-items: center; gap: 8px; }
 .scene-live-dot { width: 5px; height: 5px; }
@@ -57,6 +63,10 @@
 .scene-canvas { position: relative; min-height: 0; flex: 1; overflow: hidden; isolation: isolate; background: #121a1a; }
 .scene-canvas > div:first-child { position: absolute !important; inset: 0; }
 .scene-canvas canvas { display: block; }
+.building-hover-tooltip { min-width: 190px; display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border: 1px solid #243352; border-radius: 8px; color: #E6EAF2; background: rgba(17, 27, 46, 0.96); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); font: 13px/1.35 Inter, Manrope, sans-serif; white-space: nowrap; pointer-events: none; }
+.building-hover-tooltip > span { display: flex; justify-content: space-between; gap: 18px; color: #9AA7BD; }
+.building-hover-tooltip b { color: #E6EAF2; font-weight: 600; }
+.building-hover-tooltip__name { margin-bottom: 2px; color: #E6EAF2; font-size: 14px; font-weight: 700; }
 .scene-overlay { position: absolute; z-index: 2; top: 15px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
 .scene-overlay--left { left: 14px; align-items: flex-start; }
 .scene-overlay--right { right: 14px; align-items: flex-end; }

@@ -3,7 +3,7 @@ import { Activity, Building2, Compass, RotateCcw, SlidersHorizontal } from 'luci
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
 import { CAMPUS_BUILDINGS } from './constants/campus'
-import { STATUS_COLORS } from './constants/status'
+import { STATUS_COLORS, STATUS_LABELS } from './constants/status'
 import { CampusScene } from './components/CampusScene'
 import { DashboardPanel } from './components/DashboardPanel'
 import { BuildingInfoPanel } from './components/BuildingInfoPanel'
@@ -17,6 +17,7 @@ import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, R
 import './App.css'
 
 type PanelTab = 'operations' | 'simulation'
+const STATUS_PRIORITY: Record<RoomStatus, number> = { low: 0, normal: 1, high: 2, overloaded: 3 }
 
 function getTargetRoomIds(selection: SimulationSelection, rooms: Room[], buildings: CampusBuilding[]): string[] {
   if (selection.mode === 'building') {
@@ -25,6 +26,15 @@ function getTargetRoomIds(selection: SimulationSelection, rooms: Room[], buildin
   }
   const room = rooms.find((item) => item.id === selection.targetId)
   return room && (selection.mode !== 'lab' || room.type === 'lab') ? [room.id] : []
+}
+
+function getBuildingWorstStatus(building: CampusBuilding, rooms: Room[], statuses: Record<string, RoomStatus>): RoomStatus {
+  return rooms
+    .filter((room) => building.source_building_ids.includes(room.building_id))
+    .reduce<RoomStatus>((worst, room) => {
+      const status = statuses[room.id] ?? 'low'
+      return STATUS_PRIORITY[status] > STATUS_PRIORITY[worst] ? status : worst
+    }, 'low')
 }
 
 function OverviewPage() {
@@ -293,6 +303,24 @@ function OverviewPage() {
               <div className="scene-selection"><span className="selection-square" />{selectedRoom?.id ?? selectedBuilding?.name ?? 'Entire campus'}<span className="scene-footer-separator">/</span>{selectedRoom ? selectedRoom.building_id : 'NORTH DISTRICT'}</div>
               <div className="scene-footer-right"><span>{rooms.length} ROOMS</span><span>{buildings.length} BUILDINGS</span><button className="scene-reset-button" type="button" onClick={resetCamera} title="Reset camera" aria-label="Reset camera"><RotateCcw size={14} /></button></div>
             </div>
+          </div>
+          <div className="building-chip-row" role="group" aria-label="Campus buildings">
+            {buildings.map((building) => {
+              const worstStatus = getBuildingWorstStatus(building, rooms, statuses)
+              return (
+                <button
+                  key={building.id}
+                  className={`building-chip${selectedBuildingId === building.id ? ' is-selected' : ''}`}
+                  type="button"
+                  aria-pressed={selectedBuildingId === building.id}
+                  aria-label={`${building.name}, ${STATUS_LABELS[worstStatus]} status`}
+                  onClick={() => selectBuilding(building.id)}
+                >
+                  <i style={{ backgroundColor: STATUS_COLORS[worstStatus] }} />
+                  <span>{building.name}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
 
