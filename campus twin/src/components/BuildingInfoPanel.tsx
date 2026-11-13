@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, DoorOpen, Layers3, Users } from 'lucide-react'
+import { ArrowRight, Building2, ChevronRight, DoorOpen, Layers3, Users } from 'lucide-react'
 import { calculate_utilization } from '../api/campusApi'
 import type { CampusBuilding, FloorLayout, Room, RoomStatus } from '../types/campus'
 import { STATUS_COLORS, STATUS_LABELS } from '../constants/status'
@@ -9,9 +9,10 @@ interface BuildingInfoPanelProps {
   statuses: Record<string, RoomStatus>
   floorLayouts: FloorLayout[]
   onExploreFloors: () => void
+  onReturnToCampus: () => void
 }
 
-export function BuildingInfoPanel({ building, rooms, statuses, floorLayouts, onExploreFloors }: BuildingInfoPanelProps) {
+export function BuildingInfoPanel({ building, rooms, statuses, floorLayouts, onExploreFloors, onReturnToCampus }: BuildingInfoPanelProps) {
   const layoutFloors = floorLayouts.filter((floor) => floor.building_id === building.id)
   const buildingRooms = rooms.filter((room) => building.source_building_ids.includes(room.building_id))
   const capacity = buildingRooms.reduce((sum, room) => sum + room.capacity, 0)
@@ -26,6 +27,11 @@ export function BuildingInfoPanel({ building, rooms, statuses, floorLayouts, onE
 
   return (
     <div className="building-info-panel">
+      <div className="floor-breadcrumb" aria-label="Breadcrumb">
+        <button type="button" onClick={onReturnToCampus}>Campus</button>
+        <ChevronRight size={13} />
+        <span>{building.name}</span>
+      </div>
       <div className="panel-heading">
         <div><p className="eyebrow">Building overview</p><h2>{building.name}</h2></div>
         <span className="building-code">{building.id}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Building2, Compass, LayoutDashboard, Map, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { Activity, Building2, Compass, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { getBuildings, getDashboardSummary, getFloorLayouts, getRooms, getSchedule, getUtilization, runWhatIf, updateRoomOccupancy, USE_MOCK_DATA } from './api/campusApi'
 import { CAMPUS_BUILDINGS } from './constants/campus'
@@ -9,7 +9,6 @@ import { DashboardPanel } from './components/DashboardPanel'
 import { BuildingInfoPanel } from './components/BuildingInfoPanel'
 import { FloorNavigationPanel } from './components/FloorNavigationPanel'
 import { CampusNavigation } from './components/CampusNavigation'
-import { BuildingListPanel } from './components/BuildingListPanel'
 import { RoomDetail } from './components/RoomDetail'
 import { WhatIfPanel } from './components/WhatIfPanel'
 import { RoomsPage } from './components/RoomsPage'
@@ -17,7 +16,7 @@ import { AboutPage } from './components/AboutPage'
 import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, RoomUtilization, ScheduleEntry, WhatIfResult } from './types/campus'
 import './App.css'
 
-type PanelTab = 'dashboard' | 'room' | 'simulate'
+type PanelTab = 'operations' | 'simulation'
 function OverviewPage() {
   const [rooms, setRooms] = useState<Room[]>([])
   const [utilizations, setUtilizations] = useState<Record<string, Pick<RoomUtilization, 'percentage' | 'status' | 'warning'>>>({})
@@ -27,8 +26,7 @@ function OverviewPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<PanelTab>('dashboard')
-  const [activeSection, setActiveSection] = useState<'overview' | 'buildings' | 'utilization' | 'simulation'>('overview')
+  const [activeTab, setActiveTab] = useState<PanelTab>('operations')
   const [viewMode, setViewMode] = useState<'campus' | 'building' | 'floors' | 'floor'>('campus')
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null)
   const [selectedFloor, setSelectedFloor] = useState<number | null>(null)
@@ -82,16 +80,14 @@ function OverviewPage() {
   }) ?? []
 
   const selectBuilding = (buildingId: string) => {
-    setActiveSection('buildings')
     setSelectedBuildingId(buildingId)
     setSelectedFloor(null)
     setSelectedRoomId(null)
     setViewMode('building')
-    setActiveTab('room')
+    setActiveTab('operations')
   }
 
   const selectRoom = (roomId: string) => {
-    setActiveSection('buildings')
     const room = rooms.find((item) => item.id === roomId)
     if (room) {
       const roomBuilding = buildings.find((building) => building.source_building_ids.includes(room.building_id))
@@ -101,7 +97,7 @@ function OverviewPage() {
       setViewMode(layout ? 'floor' : 'building')
     }
     setSelectedRoomId(roomId)
-    setActiveTab('room')
+    setActiveTab('operations')
   }
 
   const focusRoom = (roomId: string) => selectRoom(roomId)
@@ -127,6 +123,7 @@ function OverviewPage() {
       setSelectedFloor(null)
       setSelectedRoomId(null)
       setViewMode('campus')
+      setActiveTab('simulation')
       setCameraResetToken((value) => value + 1)
     } catch (cause) {
       setSimulationError(cause instanceof Error ? cause.message : 'Unable to run this simulation.')
@@ -149,6 +146,8 @@ function OverviewPage() {
     setCameraResetToken((value) => value + 1)
   }
 
+  const resetCamera = () => setCameraResetToken((value) => value + 1)
+
   const exploreFloors = () => {
     setSelectedFloor(null)
     setSelectedRoomId(null)
@@ -166,26 +165,19 @@ function OverviewPage() {
     setViewMode('building')
   }
 
-  const backToFloors = () => {
-    setSelectedFloor(null)
-    setSelectedRoomId(null)
-    setViewMode('floors')
-  }
-
   const returnToCampus = () => {
     resetView()
-    setActiveSection('overview')
-    setActiveTab('dashboard')
+    setActiveTab('operations')
   }
 
-  const tabs: Array<{ id: PanelTab; label: string; icon: typeof LayoutDashboard }> = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'room', label: 'Room', icon: Map },
-    { id: 'simulate', label: 'Simulate', icon: SlidersHorizontal },
+  const tabs: Array<{ id: PanelTab; label: string; icon: typeof Activity }> = [
+    { id: 'operations', label: 'Operations', icon: Activity },
+    { id: 'simulation', label: 'Simulation', icon: SlidersHorizontal },
   ]
+  const buildingSelected = selectedBuilding !== null && viewMode !== 'campus'
 
   return (
-    <>
+    <div className="overview-page">
       <div className="workspace-heading">
         <div className="workspace-title">
           <div className="title-kicker"><Compass size={14} />DIGITAL CAMPUS TWIN <span>/</span> NORTH DISTRICT</div>
@@ -198,7 +190,7 @@ function OverviewPage() {
           <div className="scene-frame">
             <div className="scene-topline">
               <div><span className="scene-live-dot" />CAMPUS MODEL <span className="scene-topline-separator">/</span> 3D VIEW</div>
-              <div className="scene-tools"><span>ORBIT <b>DRAG</b></span><span>ZOOM <b>SCROLL</b></span><button type="button" onClick={resetView} title="Reset camera" aria-label="Reset camera"><RotateCcw size={13} /></button></div>
+              <div className="scene-tools"><span>ORBIT <b>DRAG</b></span><span>ZOOM <b>SCROLL</b></span><button type="button" onClick={resetCamera} title="Reset camera" aria-label="Reset camera"><RotateCcw size={13} /></button></div>
             </div>
             <div className="scene-canvas">
               <CampusScene
@@ -246,51 +238,70 @@ function OverviewPage() {
         </div>
 
         <aside className="side-panel">
-          <div className="panel-tabs" role="tablist" aria-label="Campus panels">
-            {tabs.map(({ id, label, icon: Icon }) => (
-              <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={activeTab === id} aria-controls="panel-content" className={`panel-tab${activeTab === id ? ' is-active' : ''}`} onClick={() => {
-                setActiveTab(id)
-                setActiveSection(id === 'dashboard' ? 'overview' : id === 'room' ? 'buildings' : 'simulation')
-              }}>
-                <Icon size={15} strokeWidth={1.8} /><span>{label}</span>{id === 'simulate' && simulation && <i className="tab-indicator" />}
-              </button>
-            ))}
-          </div>
-          <div className="panel-content" id="panel-content" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
-            {activeSection === 'buildings' && viewMode === 'campus' && <BuildingListPanel buildings={buildings} rooms={rooms} onSelectBuilding={selectBuilding} />}
-            {(activeSection === 'overview' || activeSection === 'utilization') && activeTab === 'dashboard' && <DashboardPanel summary={summary} rooms={rooms} utilizations={utilizations} statuses={statuses} loading={loading} error={loadError} onFocusRoom={focusRoom} />}
-            {activeSection === 'buildings' && activeTab === 'room' && selectedBuilding && viewMode === 'building' && (
-              <>
-                <BuildingInfoPanel building={selectedBuilding} rooms={rooms} statuses={statuses} floorLayouts={floorLayouts} onExploreFloors={exploreFloors} />
-                {selectedRoom && <RoomDetail building={selectedBuilding} rooms={[selectedRoom]} statuses={statuses} selectedRoom={selectedRoom} buildingName={selectedBuilding.name} onSelectRoom={selectRoom} onUpdateOccupancy={changeRoomOccupancy} loading={loading} error={loadError} />}
-              </>
-            )}
-            {activeSection === 'buildings' && activeTab === 'room' && selectedBuilding && (viewMode === 'floors' || viewMode === 'floor') && (
-              <FloorNavigationPanel
-                building={selectedBuilding}
-                floors={floorLayouts.filter((floor) => floor.building_id === selectedBuilding.id)}
-                rooms={rooms}
-                statuses={statuses}
-                selectedFloor={selectedFloor}
-                selectedRoom={selectedRoom}
-                viewMode={viewMode}
-                loading={loading}
-                error={loadError}
-                onSelectFloor={selectFloor}
-                onSelectRoom={selectRoom}
-                onUpdateOccupancy={changeRoomOccupancy}
-                onBackToBuilding={backToBuilding}
-                onBackToFloors={backToFloors}
-                onReturnToCampus={returnToCampus}
-              />
-            )}
-            {activeSection === 'buildings' && activeTab === 'room' && !selectedBuilding && viewMode !== 'campus' && <RoomDetail building={null} rooms={rooms} statuses={statuses} selectedRoom={null} onSelectRoom={selectRoom} onUpdateOccupancy={changeRoomOccupancy} loading={loading} error={loadError} />}
-            {activeSection === 'simulation' && activeTab === 'simulate' && <WhatIfPanel rooms={rooms} buildings={buildings} schedule={schedule} result={simulation} running={simulationRunning} error={simulationError ?? loadError} onRun={runSimulation} onReset={resetSimulation} />}
-          </div>
-          <footer className="panel-footer"><span>CAMPUSTWIN <b>0.1.0</b></span></footer>
+          {!buildingSelected && (
+            <div className="panel-tabs" role="tablist" aria-label="Campus panels">
+              {tabs.map(({ id, label, icon: Icon }) => (
+                <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={activeTab === id} aria-controls="panel-content" className={`panel-tab${activeTab === id ? ' is-active' : ''}`} onClick={() => setActiveTab(id)}>
+                  <Icon size={15} strokeWidth={1.8} /><span>{label}</span>{id === 'simulation' && simulation && <i className="tab-indicator" />}
+                </button>
+              ))}
+            </div>
+          )}
+          {buildingSelected && selectedBuilding ? (
+            <div className="panel-content building-view-content">
+              {viewMode === 'building' ? (
+                <>
+                  <BuildingInfoPanel
+                    building={selectedBuilding}
+                    rooms={rooms}
+                    statuses={statuses}
+                    floorLayouts={floorLayouts}
+                    onExploreFloors={exploreFloors}
+                    onReturnToCampus={returnToCampus}
+                  />
+                  <RoomDetail
+                    building={selectedBuilding}
+                    rooms={rooms}
+                    statuses={statuses}
+                    selectedRoom={selectedRoom}
+                    buildingName={selectedBuilding.name}
+                    onSelectRoom={selectRoom}
+                    onUpdateOccupancy={changeRoomOccupancy}
+                    loading={loading}
+                    error={loadError}
+                  />
+                </>
+              ) : (
+                <FloorNavigationPanel
+                  building={selectedBuilding}
+                  floors={floorLayouts.filter((floor) => floor.building_id === selectedBuilding.id)}
+                  rooms={rooms}
+                  statuses={statuses}
+                  selectedFloor={selectedFloor}
+                  selectedRoom={selectedRoom}
+                  viewMode={viewMode}
+                  loading={loading}
+                  error={loadError}
+                  onSelectFloor={selectFloor}
+                  onSelectRoom={selectRoom}
+                  onUpdateOccupancy={changeRoomOccupancy}
+                  onBackToBuilding={backToBuilding}
+                  onReturnToCampus={returnToCampus}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="panel-content" id="panel-content" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+              {activeTab === 'operations' ? (
+                <DashboardPanel summary={summary} rooms={rooms} utilizations={utilizations} statuses={statuses} loading={loading} error={loadError} onFocusRoom={focusRoom} />
+              ) : (
+                <WhatIfPanel rooms={rooms} buildings={buildings} schedule={schedule} result={simulation} running={simulationRunning} error={simulationError ?? loadError} onRun={runSimulation} onReset={resetSimulation} />
+              )}
+            </div>
+          )}
         </aside>
       </section>
-    </>
+    </div>
   )
 }
 
