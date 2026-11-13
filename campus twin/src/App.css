@@ -2,7 +2,7 @@
 .topbar { min-width: 0; height: 68px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line-soft); }
 .app-layout { min-width: 0; min-height: 0; display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 18px; align-items: stretch; padding: 16px 0 20px; }
 .app-route-content { min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
-.overview-page { height: 100%; min-height: 0; display: grid; grid-template-rows: 76px minmax(0, 1fr); }
+.overview-page { height: 100%; min-height: 0; display: grid; grid-template-rows: 76px auto minmax(0, 1fr); }
 .brand, .topbar-right, .term-label, .model-state, .workspace-meta, .meta-chip, .meta-timestamp, .title-kicker, .scene-topline, .scene-tools, .scene-footer, .scene-selection, .scene-footer-right, .scene-caption, .live-indicator, .simulation-mark, .section-title, .chart-row, .status-legend__row, .room-inspector__top, .room-metrics dd, .capacity-warning, .result-banner, .result-section__heading, .result-route__class, .result-route__rooms, .failed-row, .app-footer, .panel-footer { display: flex; align-items: center; }
 .brand { gap: 10px; color: var(--text); text-decoration: none; }
 .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; color: #1d2623; background: var(--accent); border-radius: 3px; }
@@ -22,12 +22,20 @@
 .title-kicker svg { color: var(--accent); }
 .title-kicker span { color: #516157; }
 .workspace-title h1 { margin: 8px 0 0; color: #eef2ee; font-size: 25px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
+.overview-kpi-strip { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding: 0 0 12px; }
+.overview-kpi { min-width: 0; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1px solid #243352; border-radius: 12px; color: #E6EAF2; text-align: left; background: #111B2E; }
+.overview-kpi span { color: #9AA7BD; font-size: 13px; font-weight: 600; }
+.overview-kpi strong { color: #E6EAF2; font-size: 22px; font-weight: 700; white-space: nowrap; }
+.overview-kpi--overloaded { cursor: pointer; transition: border-color 160ms, background 160ms; }
+.overview-kpi--overloaded span, .overview-kpi--overloaded strong { color: #F87171; }
+.overview-kpi--overloaded:hover:not(:disabled) { border-color: #F87171; background: #18243a; }
+.overview-kpi--overloaded:disabled { opacity: 0.62; cursor: not-allowed; }
 .workspace-meta { gap: 18px; }
 .meta-chip { gap: 7px; padding: 8px 10px; color: #c1ca9e; border: 1px solid rgba(196, 204, 134, 0.2); background: rgba(196, 204, 134, 0.06); font-size: 9px; }
 .meta-chip svg { color: var(--accent); }
 .meta-timestamp { gap: 7px; color: #93a097; font-size: 9px; }
 .meta-timestamp svg { color: #85ca9b; }
-.main-grid { min-width: 0; min-height: 0; height: 100%; display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(360px, 1fr); gap: 18px; align-items: stretch; }
+.main-grid { min-width: 0; min-height: 0; height: 100%; display: grid; grid-template-columns: minmax(0, 65fr) minmax(440px, 35fr); gap: 18px; align-items: stretch; }
 .campus-navigation { min-width: 0; min-height: 0; height: 100%; display: flex; align-items: stretch; flex-direction: column; gap: 5px; padding: 12px 8px; border: 1px solid #293a42; border-radius: 4px; background: rgba(19, 28, 32, 0.82); }
 .campus-navigation__title { margin: 3px 8px 8px; color: #70858c; font: 8px var(--mono); letter-spacing: 0.08em; }
 .campus-navigation__item { width: 100%; min-height: 39px; display: flex; align-items: center; gap: 9px; padding: 0 9px; border: 1px solid transparent; border-radius: 3px; color: #8fa2a6; text-align: left; background: transparent; font-size: 10px; cursor: pointer; transition: color 140ms, border-color 140ms, background 140ms; }
@@ -76,6 +84,8 @@
 .selection-square { width: 6px; height: 6px; flex: 0 0 auto; background: var(--accent); }
 .scene-footer-separator { color: #57645b; }
 .scene-footer-right { gap: 13px; color: #87938a; font-size: 8px; white-space: nowrap; }
+.scene-reset-button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: transparent; cursor: pointer; transition: color 150ms, border-color 150ms, background 150ms; }
+.scene-reset-button:hover { border-color: #22D3EE; color: #22D3EE; background: rgba(34, 211, 238, 0.08); }
 .scene-caption { min-height: 30px; justify-content: space-between; padding: 6px 2px 0; color: #68756d; font-size: 8px; }
 .scene-caption span:first-child { color: #a7b2a8; }
 .scene-north { color: #b6c3b8; font-size: 8px; white-space: nowrap; }
@@ -359,7 +369,7 @@
 @media (max-width: 1120px) {
   .app-shell { padding-inline: 24px; }
   .app-layout { grid-template-columns: 160px minmax(0, 1fr); gap: 12px; }
-  .main-grid { grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 12px; }
+  .main-grid { grid-template-columns: minmax(0, 65fr) minmax(440px, 35fr); gap: 12px; }
   .dashboard-panel, .room-panel, .whatif-panel { padding-inline: 15px; }
   .chart-row { gap: 14px; }
 }
@@ -369,7 +379,9 @@
   .app-shell { grid-template-rows: 58px minmax(0, 1fr); }
   .topbar { height: 58px; }
   .app-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 0 12px; }
-  .overview-page { grid-template-rows: 64px minmax(0, 1fr); }
+  .overview-page { grid-template-rows: 64px auto minmax(0, 1fr); }
+  .overview-kpi-strip { gap: 8px; padding-bottom: 10px; }
+  .overview-kpi { min-height: 58px; padding: 8px 10px; }
   .main-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .campus-navigation { min-height: 0; flex-direction: row; overflow-x: auto; gap: 4px; padding: 7px; }
   .campus-navigation__title, .campus-navigation__footer { display: none; }
@@ -414,6 +426,10 @@
   .title-kicker { font-size: 8px; }
   .workspace-title h1 { margin-top: 5px; font-size: 21px; }
   .workspace-meta { gap: 10px; }
+  .overview-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-kpi { min-height: 54px; padding: 8px 10px; }
+  .overview-kpi span { font-size: 13px; }
+  .overview-kpi strong { font-size: 18px; }
   .meta-chip { padding: 6px 7px; font-size: 8px; }
   .meta-timestamp { font-size: 8px; }
   .main-grid { gap: 10px; }

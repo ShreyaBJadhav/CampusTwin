@@ -34,6 +34,7 @@ function OverviewPage() {
   const [floorLayouts, setFloorLayouts] = useState<FloorLayout[]>([])
   const [schedule, setSchedule] = useState<ScheduleEntry[]>([])
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
+  const [overloadedFocusToken, setOverloadedFocusToken] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<PanelTab>('operations')
@@ -86,6 +87,9 @@ function OverviewPage() {
   const selectedRoom = selectedRoomId ? utilizationById[selectedRoomId] ?? null : null
   const selectedBuilding = buildings.find((building) => building.id === selectedBuildingId) ?? null
   const simulation = activeSimulation?.result ?? null
+  const averageUtilization = rooms.length > 0 && rooms.every((room) => utilizations[room.id])
+    ? rooms.reduce((total, room) => total + utilizations[room.id].percentage, 0) / rooms.length
+    : null
   const previewRoomIds = getTargetRoomIds(scenarioSelection, rooms, buildings)
   const unavailableRoomIds = simulation?.unavailable_room_ids ?? []
   const reallocatedRoomIds = simulation?.reallocated.map((allocation) => allocation.new_room_id) ?? []
@@ -179,6 +183,15 @@ function OverviewPage() {
     setCameraResetToken((value) => value + 1)
   }
 
+  const openOverloadedRooms = () => {
+    setSelectedBuildingId(null)
+    setSelectedFloor(null)
+    setSelectedRoomId(null)
+    setViewMode('campus')
+    setActiveTab('operations')
+    setOverloadedFocusToken((token) => token + 1)
+  }
+
   const resetCamera = () => setCameraResetToken((value) => value + 1)
 
   const exploreFloors = () => {
@@ -218,13 +231,28 @@ function OverviewPage() {
         </div>
       </div>
 
+      <div className="overview-kpi-strip" aria-label="Campus key metrics" aria-busy={loading}>
+        <article className="overview-kpi">
+          <span>Total rooms</span>
+          <strong>{loading ? '—' : summary?.total_rooms ?? '—'}</strong>
+        </article>
+        <article className="overview-kpi">
+          <span>Buildings</span>
+          <strong>{loading ? '—' : summary?.total_buildings ?? '—'}</strong>
+        </article>
+        <article className="overview-kpi">
+          <span>Average utilization</span>
+          <strong>{loading || averageUtilization === null ? '—' : `${averageUtilization.toFixed(1)}%`}</strong>
+        </article>
+        <button className="overview-kpi overview-kpi--overloaded" type="button" onClick={openOverloadedRooms} disabled={loading || !summary} aria-label={`Overloaded, ${summary?.overloaded_rooms.length ?? 0}. View overloaded rooms`}>
+          <span>Overloaded</span>
+          <strong>{loading ? '—' : summary?.overloaded_rooms.length ?? '—'}</strong>
+        </button>
+      </div>
+
       <section className="main-grid" id="campus">
         <div className="scene-column">
           <div className="scene-frame">
-            <div className="scene-topline">
-              <div><span className="scene-live-dot" />CAMPUS MODEL <span className="scene-topline-separator">/</span> 3D VIEW</div>
-              <div className="scene-tools"><span>ORBIT <b>DRAG</b></span><span>ZOOM <b>SCROLL</b></span><button type="button" onClick={resetCamera} title="Reset camera" aria-label="Reset camera"><RotateCcw size={13} /></button></div>
-            </div>
             <div className="scene-canvas">
               <CampusScene
                 cameraResetToken={cameraResetToken}
@@ -250,14 +278,12 @@ function OverviewPage() {
               {!loading && !loadError && rooms.length === 0 && <div className="scene-message">No rooms are available for this campus.</div>}
               {viewMode === 'floor' && <div className="floor-layout-note">Floor layout is illustrative</div>}
               <div className="scene-overlay scene-overlay--left">
-                <div className="scene-coordinates">CAMPUS GRID <span>35.682 / -78.714</span></div>
                 <div className="scene-legend">
                   {(Object.entries(STATUS_COLORS) as Array<[RoomStatus, string]>).map(([status, color]) => <span key={status}><i style={{ backgroundColor: color }} />{status}</span>)}
                 </div>
               </div>
               <div className="scene-overlay scene-overlay--right">
                 <span className="north-indicator">N <b>↑</b></span>
-                <span className="scene-scale"><i />200 m</span>
               </div>
               {simulation && (
                 <div className="outage-toast"><span className="outage-pulse" />OUTAGE LAYER <strong>{simulation.unavailable_room_ids.length} {simulation.unavailable_room_ids.length === 1 ? 'room' : 'rooms'}</strong></div>
@@ -265,10 +291,9 @@ function OverviewPage() {
             </div>
             <div className="scene-footer">
               <div className="scene-selection"><span className="selection-square" />{selectedRoom?.id ?? selectedBuilding?.name ?? 'Entire campus'}<span className="scene-footer-separator">/</span>{selectedRoom ? selectedRoom.building_id : 'NORTH DISTRICT'}</div>
-              <div className="scene-footer-right"><span>{rooms.length} ROOMS</span><span>{buildings.length} BUILDINGS</span></div>
+              <div className="scene-footer-right"><span>{rooms.length} ROOMS</span><span>{buildings.length} BUILDINGS</span><button className="scene-reset-button" type="button" onClick={resetCamera} title="Reset camera" aria-label="Reset camera"><RotateCcw size={14} /></button></div>
             </div>
           </div>
-          <div className="scene-caption"><span>INTERACTIVE SITE MODEL</span><span>{viewMode === 'campus' ? 'Click a building to inspect rooms · Drag to orbit' : 'Click a floor or room to inspect · Drag to orbit'}</span></div>
         </div>
 
         <aside className={`side-panel${!buildingSelected && activeTab === 'simulation' ? ' side-panel--simulation' : ''}`}>
@@ -327,7 +352,7 @@ function OverviewPage() {
           ) : (
             <div className={`panel-content${activeTab === 'simulation' ? ' panel-content--simulation' : ''}`} id="panel-content" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
               {activeTab === 'operations' ? (
-                <DashboardPanel summary={summary} rooms={rooms} utilizations={utilizations} statuses={statuses} loading={loading} error={loadError} onFocusRoom={focusRoom} />
+                <DashboardPanel summary={summary} rooms={rooms} utilizations={utilizations} statuses={statuses} loading={loading} error={loadError} onFocusRoom={focusRoom} focusOverloadedToken={overloadedFocusToken} />
               ) : (
                 <WhatIfPanel
                   rooms={rooms}
