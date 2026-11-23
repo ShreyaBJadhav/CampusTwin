@@ -41,7 +41,7 @@ export function RoomObject3D({ room, status, position, selected, onSelect }: Roo
         <meshStandardMaterial color="#a9d8e5" emissive="#244c5b" emissiveIntensity={0.45} />
       </mesh>
       <Text position={[0, 0.65, 0]} fontSize={0.23} anchorX="center" anchorY="bottom" color={selected ? '#ffffff' : '#e5f4f1'} outlineColor="#10191f" outlineWidth={0.02}>
-        {room.id}
+        {room.name ?? room.id}
       </Text>
       <Text position={[0, 0.05, 1.02]} fontSize={0.13} anchorX="center" anchorY="top" color="#a9bab8" outlineColor="#10191f" outlineWidth={0.012}>
         {room.type.toUpperCase()}

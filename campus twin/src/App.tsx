@@ -19,13 +19,56 @@ import './App.css'
 type PanelTab = 'operations' | 'simulation'
 const STATUS_PRIORITY: Record<RoomStatus, number> = { low: 0, normal: 1, high: 2, overloaded: 3 }
 
-function getTargetRoomIds(selection: SimulationSelection, rooms: Room[], buildings: CampusBuilding[]): string[] {
+function getTargetRoomIds(selection: SimulationSelection, rooms: Room[], buildings: CampusBuilding[], schedule: ScheduleEntry[]): string[] {
   if (selection.mode === 'building') {
     const building = buildings.find((item) => item.id === selection.targetId)
-    return building ? rooms.filter((room) => building.source_building_ids.includes(room.building_id)).map((room) => room.id) : []
+    return building
+      ? rooms
+        .filter((room) => building.source_building_ids.includes(room.building_id))
+        .filter((room) => schedule.some((entry) => entry.room_id === room.id))
+        .map((room) => room.id)
+      : []
   }
   const room = rooms.find((item) => item.id === selection.targetId)
-  return room && (selection.mode !== 'lab' || room.type === 'lab') ? [room.id] : []
+  return room
+    && (selection.mode !== 'lab' || room.type === 'lab')
+    && schedule.some((entry) => entry.room_id === room.id)
+    ? [room.id]
+    : []
+}
+
+function getScheduledRoomTotals(rooms: Room[], schedule: ScheduleEntry[]) {
+  return rooms
+    .map((room) => {
+      const classes = schedule.filter((entry) => entry.room_id === room.id)
+      return {
+        room,
+        classCount: classes.length,
+        studentCount: classes.reduce((total, entry) => total + entry.student_count, 0),
+      }
+    })
+    .filter((item) => item.classCount > 0)
+    .sort((left, right) => right.studentCount - left.studentCount || left.room.id.localeCompare(right.room.id))
+}
+
+function getInitialSimulationSelection(rooms: Room[], buildings: CampusBuilding[], schedule: ScheduleEntry[], current: SimulationSelection): SimulationSelection {
+  const roomTotals = getScheduledRoomTotals(rooms, schedule)
+  const classroom = roomTotals.find((item) => item.room.type === 'classroom')
+  if (!classroom) return { mode: 'room', targetId: '' }
+
+  if (current.mode === 'building') {
+    const valid = buildings.some((building) => building.source_building_ids.some((id) =>
+      schedule.some((entry) => rooms.some((room) => room.id === entry.room_id && room.building_id === id)),
+    ) && building.id === current.targetId)
+    if (valid) return current
+  } else {
+    const room = rooms.find((item) => item.id === current.targetId)
+    const valid = room
+      && roomTotals.some((item) => item.room.id === room.id)
+      && (current.mode !== 'lab' || room.type === 'lab')
+    if (valid) return current
+  }
+  return { mode: 'room', targetId: classroom.room.id }
 }
 
 function getBuildingWorstStatus(building: CampusBuilding, rooms: Room[], statuses: Record<string, RoomStatus>): RoomStatus {
@@ -52,7 +95,7 @@ function OverviewPage() {
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null)
   const [selectedFloor, setSelectedFloor] = useState<number | null>(null)
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null)
-  const [scenarioSelection, setScenarioSelection] = useState<SimulationSelection>({ mode: 'room', targetId: 'classroom-101' })
+  const [scenarioSelection, setScenarioSelection] = useState<SimulationSelection>({ mode: 'room', targetId: '' })
   const [activeSimulation, setActiveSimulation] = useState<SimulationRun | null>(null)
   const [simulationHistory, setSimulationHistory] = useState<SimulationRun[]>([])
   const [simulationError, setSimulationError] = useState<string | null>(null)
@@ -66,7 +109,8 @@ function OverviewPage() {
       setLoading(true)
       setLoadError(null)
       try {
-        const [loadedBuildings, loadedRooms, loadedSchedule] = await Promise.all([getBuildings(), getRooms(), getSchedule()])
+        const [loadedRooms, loadedSchedule] = await Promise.all([getRooms(), getSchedule()])
+        const loadedBuildings = await getBuildings(loadedRooms)
         const loadedFloorLayouts = await getFloorLayouts(loadedRooms, loadedBuildings)
         const [loadedSummary, loadedUtilizations] = await Promise.all([
           getDashboardSummary(loadedRooms),
@@ -79,6 +123,10 @@ function OverviewPage() {
         setSchedule(loadedSchedule)
         setUtilizations(Object.fromEntries(loadedUtilizations))
         setSummary(loadedSummary)
+        setScenarioSelection((current) => getInitialSimulationSelection(loadedRooms, loadedBuildings, loadedSchedule, current))
+        setActiveSimulation(null)
+        setSimulationHistory([])
+        setSimulationError(null)
       } catch (cause) {
         if (active) setLoadError(cause instanceof Error ? cause.message : 'Unable to load campus data.')
       } finally {
@@ -100,7 +148,7 @@ function OverviewPage() {
   const averageUtilization = rooms.length > 0 && rooms.every((room) => utilizations[room.id])
     ? rooms.reduce((total, room) => total + utilizations[room.id].percentage, 0) / rooms.length
     : null
-  const previewRoomIds = getTargetRoomIds(scenarioSelection, rooms, buildings)
+  const previewRoomIds = getTargetRoomIds(scenarioSelection, rooms, buildings, schedule)
   const unavailableRoomIds = simulation?.unavailable_room_ids ?? []
   const reallocatedRoomIds = simulation?.reallocated.map((allocation) => allocation.new_room_id) ?? []
   const routes = simulation?.reallocated.flatMap((allocation) => {
@@ -144,6 +192,21 @@ function OverviewPage() {
   }
 
   const runSimulation = async (selection: SimulationSelection) => {
+    const validRoom = rooms.find((room) => room.id === selection.targetId)
+      && schedule.some((entry) => entry.room_id === selection.targetId)
+    const validBuilding = selection.mode === 'building'
+      && buildings.some((building) => {
+        if (building.id !== selection.targetId) return false
+        return schedule.some((entry) => rooms.some((room) =>
+          room.id === entry.room_id && building.source_building_ids.includes(room.building_id),
+        ))
+      })
+    if (!validRoom && !validBuilding) {
+      setScenarioSelection(getInitialSimulationSelection(rooms, buildings, schedule, { mode: 'room', targetId: '' }))
+      setSimulationError('The selected target is no longer available. Choose another target to try again.')
+      return
+    }
+
     setSimulationRunning(true)
     setSimulationError(null)
     setActiveSimulation(null)
@@ -154,7 +217,9 @@ function OverviewPage() {
       const result = await runWhatIf(request)
       const target = selection.mode === 'building'
         ? buildings.find((building) => building.id === selection.targetId)?.name ?? selection.targetId
-        : selection.targetId
+        : rooms.find((room) => room.id === selection.targetId)?.name
+          ?? rooms.find((room) => room.id === selection.targetId)?.id
+          ?? 'Selected room'
       const modeLabel = selection.mode === 'building' ? 'Building outage' : selection.mode === 'lab' ? 'Lab outage' : 'Room outage'
       const run: SimulationRun = { ...selection, id: ++simulationRunId.current, label: `${modeLabel} · ${target}`, result }
       setActiveSimulation(run)
@@ -167,13 +232,23 @@ function OverviewPage() {
       setActiveTab('simulation')
       setCameraResetToken((value) => value + 1)
     } catch (cause) {
-      setSimulationError(cause instanceof Error ? cause.message : 'Unable to run this simulation.')
+      void cause
+      setSimulationError('The target could not be simulated right now. Choose another target or try again.')
     } finally {
       setSimulationRunning(false)
     }
   }
 
   const selectSimulationHistory = (run: SimulationRun) => {
+    const targetStillExists = run.mode === 'building'
+      ? buildings.some((building) => building.id === run.targetId)
+      : rooms.some((room) => room.id === run.targetId)
+    if (!targetStillExists) {
+      setActiveSimulation(null)
+      setScenarioSelection(getInitialSimulationSelection(rooms, buildings, schedule, { mode: 'room', targetId: '' }))
+      setSimulationError('The selected run target is no longer available.')
+      return
+    }
     setActiveSimulation(run)
     setScenarioSelection({ mode: run.mode, targetId: run.targetId })
     setSimulationError(null)
@@ -202,7 +277,10 @@ function OverviewPage() {
     setOverloadedFocusToken((token) => token + 1)
   }
 
-  const resetCamera = () => setCameraResetToken((value) => value + 1)
+  const resetCamera = () => {
+    resetView()
+    setActiveTab('operations')
+  }
 
   const exploreFloors = () => {
     setSelectedFloor(null)
@@ -286,7 +364,6 @@ function OverviewPage() {
               {loading && <div className="scene-message"><span className="loader" />Syncing campus model</div>}
               {!loading && loadError && <div className="scene-message scene-message--error">{loadError}</div>}
               {!loading && !loadError && rooms.length === 0 && <div className="scene-message">No rooms are available for this campus.</div>}
-              {viewMode === 'floor' && <div className="floor-layout-note">Floor layout is illustrative</div>}
               <div className="scene-overlay scene-overlay--left">
                 <div className="scene-legend">
                   {(Object.entries(STATUS_COLORS) as Array<[RoomStatus, string]>).map(([status, color]) => <span key={status}><i style={{ backgroundColor: color }} />{status}</span>)}

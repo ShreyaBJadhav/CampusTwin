@@ -1,10 +1,12 @@
-export type RoomType = 'classroom' | 'lab' | 'library' | 'admin'
+export type RoomType = 'classroom' | 'lab' | 'seminar_hall' | 'library' | 'admin'
 export type RoomStatus = 'low' | 'normal' | 'high' | 'overloaded'
 
 export interface Room {
   id: string
   building_id: string
   type: RoomType
+  floor?: number
+  name?: string
   capacity: number
   occupancy: number
 }

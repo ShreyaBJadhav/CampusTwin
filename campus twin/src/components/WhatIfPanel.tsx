@@ -41,11 +41,88 @@ export function WhatIfPanel({
   onRun,
 }: WhatIfPanelProps) {
   const [scenarioCollapsed, setScenarioCollapsed] = useState(false)
+  const scheduledRoomTotals = rooms
+    .map((room) => {
+      const classes = schedule.filter((entry) => entry.room_id === room.id)
+      return {
+        room,
+        classCount: classes.length,
+        studentCount: classes.reduce((total, entry) => total + entry.student_count, 0),
+      }
+    })
+    .filter((item) => item.classCount > 0)
+    .sort((left, right) => right.studentCount - left.studentCount || left.room.id.localeCompare(right.room.id))
+
   const availableTargets = selection.mode === 'building'
-    ? buildings.map((building) => ({ id: building.id, label: building.name }))
-    : rooms
-      .filter((room) => selection.mode !== 'lab' || room.type === 'lab')
-      .map((room) => ({ id: room.id, label: room.id }))
+    ? buildings
+      .map((building) => {
+        const classes = schedule.filter((entry) => rooms.some((room) =>
+          room.id === entry.room_id && building.source_building_ids.includes(room.building_id),
+        ))
+        return {
+          id: building.id,
+          label: building.name,
+          classCount: classes.length,
+          studentCount: classes.reduce((total, entry) => total + entry.student_count, 0),
+        }
+      })
+      .filter((target) => target.classCount > 0)
+      .sort((left, right) => right.studentCount - left.studentCount || left.label.localeCompare(right.label))
+    : scheduledRoomTotals
+      .filter((item) => selection.mode !== 'lab' || item.room.type === 'lab')
+      .map((item) => {
+        const building = buildings.find((candidate) =>
+          candidate.source_building_ids.includes(item.room.building_id),
+        )
+        return {
+          id: item.room.id,
+          label: item.room.name?.trim() || item.room.id,
+          classCount: item.classCount,
+          studentCount: item.studentCount,
+          buildingName: building?.name ?? item.room.building_id,
+        }
+      })
+
+  const roomGroups = new Map<string, Array<{
+    id: string
+    label: string
+    classCount: number
+    studentCount: number
+    buildingName?: string
+  }>>()
+  if (selection.mode !== 'building') {
+    for (const target of availableTargets) {
+      const group = 'buildingName' in target && typeof target.buildingName === 'string'
+        ? target.buildingName
+        : 'Other'
+      const targets = roomGroups.get(group) ?? []
+      targets.push(target)
+      roomGroups.set(group, targets)
+    }
+  }
+
+  const highestClassroom = scheduledRoomTotals.find((item) => item.room.type === 'classroom')?.room
+  const highestLab = scheduledRoomTotals.find((item) => item.room.type === 'lab')?.room
+  const buildingQuickPick = buildings
+    .map((building) => {
+      const classes = schedule.filter((entry) => rooms.some((room) =>
+        room.id === entry.room_id && building.source_building_ids.includes(room.building_id),
+      ))
+      return {
+        building,
+        studentCount: classes.reduce((total, entry) => total + entry.student_count, 0),
+        classCount: classes.length,
+      }
+    })
+    .filter((item) => item.classCount > 0)
+    .sort((left, right) => right.studentCount - left.studentCount || left.building.name.localeCompare(right.building.name))[0]?.building
+
+  const targetName = selection.mode === 'building'
+    ? buildings.find((building) => building.id === selection.targetId)?.name
+      ?? 'Selected building'
+    : rooms.find((room) => room.id === selection.targetId)?.name
+      || rooms.find((room) => room.id === selection.targetId)?.id
+      || 'Selected room'
   const targetBuilding = buildings.find((building) => building.id === selection.targetId)
   const targetRoomIds = selection.mode === 'building'
     ? rooms.filter((room) => targetBuilding?.source_building_ids.includes(room.building_id)).map((room) => room.id)
@@ -59,11 +136,31 @@ export function WhatIfPanel({
     if (result) setScenarioCollapsed(true)
   }, [result?.id])
 
+  useEffect(() => {
+    if (running || availableTargets.length === 0) return
+    if (!availableTargets.some((target) => target.id === selection.targetId)) {
+      onSelectionChange({ mode: selection.mode, targetId: availableTargets[0].id })
+    }
+  }, [running, selection.mode, selection.targetId, availableTargets, onSelectionChange])
+
   const updateMode = (mode: SimulationMode) => {
-    const firstTarget = (mode === 'building'
+    const targets = mode === 'building'
       ? buildings
-      : rooms.filter((room) => mode !== 'lab' || room.type === 'lab'))[0]
-    onSelectionChange({ mode, targetId: firstTarget?.id ?? '' })
+        .map((building) => {
+          const classes = schedule.filter((entry) => rooms.some((room) =>
+            room.id === entry.room_id && building.source_building_ids.includes(room.building_id),
+          ))
+          return {
+            id: building.id,
+            studentCount: classes.reduce((total, entry) => total + entry.student_count, 0),
+          }
+        })
+        .filter((target) => target.studentCount > 0)
+        .sort((left, right) => right.studentCount - left.studentCount || left.id.localeCompare(right.id))
+      : scheduledRoomTotals
+        .filter((item) => mode !== 'lab' || item.room.type === 'lab')
+        .map((item) => ({ id: item.room.id, studentCount: item.studentCount }))
+    onSelectionChange({ mode, targetId: targets[0]?.id ?? '' })
   }
 
   const selectQuickPick = (mode: SimulationMode, targetId: string) => {
@@ -84,9 +181,9 @@ export function WhatIfPanel({
       </div>
 
       <div className="simulation-quick-picks" aria-label="Quick picks">
-        <button type="button" className={selection.mode === 'room' && selection.targetId === 'classroom-101' ? 'is-selected' : ''} onClick={() => selectQuickPick('room', 'classroom-101')} disabled={running || !rooms.some((room) => room.id === 'classroom-101')}>classroom-101</button>
-        <button type="button" className={selection.mode === 'building' && selection.targetId === 'academic-east' ? 'is-selected' : ''} onClick={() => selectQuickPick('building', 'academic-east')} disabled={running || !buildings.some((building) => building.id === 'academic-east')}>Academic Block</button>
-        <button type="button" className={selection.mode === 'lab' && selection.targetId === 'lab-203' ? 'is-selected' : ''} onClick={() => selectQuickPick('lab', 'lab-203')} disabled={running || !rooms.some((room) => room.id === 'lab-203')}>lab-203</button>
+        <button type="button" className={selection.mode === 'room' && selection.targetId === highestClassroom?.id ? 'is-selected' : ''} onClick={() => highestClassroom && selectQuickPick('room', highestClassroom.id)} disabled={running || !highestClassroom}>{highestClassroom?.name?.trim() || highestClassroom?.id || 'No classroom'}</button>
+        <button type="button" className={selection.mode === 'building' && selection.targetId === buildingQuickPick?.id ? 'is-selected' : ''} onClick={() => buildingQuickPick && selectQuickPick('building', buildingQuickPick.id)} disabled={running || !buildingQuickPick}>{buildingQuickPick?.name || 'No building'}</button>
+        <button type="button" className={selection.mode === 'lab' && selection.targetId === highestLab?.id ? 'is-selected' : ''} onClick={() => highestLab && selectQuickPick('lab', highestLab.id)} disabled={running || !highestLab}>{highestLab?.name?.trim() || highestLab?.id || 'No lab'}</button>
       </div>
 
       <section className={`simulation-scenario-card${result && scenarioCollapsed ? ' is-collapsed' : ''}`} aria-label="Simulation scenario">
@@ -112,10 +209,25 @@ export function WhatIfPanel({
               onChange={(event) => onSelectionChange({ ...selection, targetId: event.target.value })}
               disabled={running || availableTargets.length === 0}
             >
-              {availableTargets.map((target) => <option key={target.id} value={target.id}>{target.label}</option>)}
+              {selection.mode === 'building'
+                ? availableTargets.map((target) => (
+                  <option key={target.id} value={target.id}>{target.label} ({target.classCount} classes)</option>
+                ))
+                : [...roomGroups.entries()]
+                  .sort((left, right) => left[0].localeCompare(right[0]))
+                  .map(([buildingName, targets]) => (
+                    <optgroup key={buildingName} label={buildingName}>
+                      {[...targets]
+                        .sort((left, right) => right.studentCount - left.studentCount || left.label.localeCompare(right.label))
+                        .map((target) => (
+                          <option key={target.id} value={target.id}>{target.label} ({target.classCount} classes)</option>
+                        ))}
+                    </optgroup>
+                  ))}
             </select>
             <div className="simulation-preview" aria-live="polite">
-              {affectedClasses.length} {affectedClasses.length === 1 ? 'class' : 'classes'}, {affectedStudents} {affectedStudents === 1 ? 'student' : 'students'} affected
+              <strong>{targetName}</strong>
+              <span>{affectedClasses.length} {affectedClasses.length === 1 ? 'class' : 'classes'}, {affectedStudents} {affectedStudents === 1 ? 'student' : 'students'} affected</span>
             </div>
             <button className="run-button simulation-run-button" type="button" onClick={() => void onRun(selection)} disabled={running || !selection.targetId}>
               {running ? <span className="button-spinner" /> : <Play size={15} fill="currentColor" />}
@@ -125,7 +237,7 @@ export function WhatIfPanel({
         )}
       </section>
 
-      {error && <div className="simulation-error" role="alert">We couldn't complete the simulation. {error}</div>}
+      {error && <div className="simulation-error" role="alert">This simulation couldn't be completed with the current target. Choose another target or try again.</div>}
 
       <div className="simulation-results-scroll" aria-label="Simulation results">
         {running ? (

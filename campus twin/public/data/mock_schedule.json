@@ -1,15 +1,362 @@
 [
-  { "class_id": "class-east-lecture-a", "room_id": "classroom-101", "student_count": 32, "type": "classroom" },
-  { "class_id": "class-east-lab-a", "room_id": "lab-101", "student_count": 27, "type": "lab" },
-  { "class_id": "class-east-lecture-b", "room_id": "classroom-101", "student_count": 39, "type": "classroom" },
-  { "class_id": "class-east-lab-b", "room_id": "lab-101", "student_count": 29, "type": "lab" },
-  { "class_id": "class-west-lecture", "room_id": "classroom-201", "student_count": 44, "type": "classroom" },
-  { "class_id": "class-west-lab", "room_id": "lab-201", "student_count": 18, "type": "lab" },
-  { "class_id": "class-science-lecture", "room_id": "classroom-301", "student_count": 31, "type": "classroom" },
-  { "class_id": "class-science-lab", "room_id": "lab-301", "student_count": 30, "type": "lab" },
-  { "class_id": "class-design-studio", "room_id": "classroom-401", "student_count": 34, "type": "classroom" },
-  { "class_id": "class-research-lab", "room_id": "lab-401", "student_count": 21, "type": "lab" },
-  { "class_id": "class-library-seminar", "room_id": "library-main", "student_count": 45, "type": "library" },
-  { "class_id": "class-library-study", "room_id": "library-study", "student_count": 16, "type": "library" },
-  { "class_id": "class-admin-briefing", "room_id": "admin-office-01", "student_count": 5, "type": "admin" }
+  {
+    "class_id": "class-001",
+    "room_id": "acad-east-cr-101",
+    "student_count": 28,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-002",
+    "room_id": "acad-east-cr-102",
+    "student_count": 29,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-003",
+    "room_id": "acad-east-cr-103",
+    "student_count": 30,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-004",
+    "room_id": "acad-east-cr-104",
+    "student_count": 31,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-005",
+    "room_id": "acad-east-cr-201",
+    "student_count": 30,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-006",
+    "room_id": "acad-east-cr-202",
+    "student_count": 31,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-007",
+    "room_id": "acad-east-cr-203",
+    "student_count": 34,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-008",
+    "room_id": "acad-east-cr-204",
+    "student_count": 35,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-009",
+    "room_id": "acad-east-cr-301",
+    "student_count": 36,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-010",
+    "room_id": "acad-east-cr-302",
+    "student_count": 37,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-011",
+    "room_id": "acad-east-cr-303",
+    "student_count": 38,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-012",
+    "room_id": "acad-east-cr-304",
+    "student_count": 39,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-013",
+    "room_id": "acad-east-cr-401",
+    "student_count": 40,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-014",
+    "room_id": "acad-east-cr-402",
+    "student_count": 41,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-015",
+    "room_id": "acad-east-cr-403",
+    "student_count": 42,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-016",
+    "room_id": "acad-east-cr-404",
+    "student_count": 43,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-017",
+    "room_id": "acad-east-cr-101",
+    "student_count": 44,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-018",
+    "room_id": "acad-east-cr-102",
+    "student_count": 35,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-019",
+    "room_id": "acad-east-cr-103",
+    "student_count": 46,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-020",
+    "room_id": "acad-east-cr-104",
+    "student_count": 47,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-021",
+    "room_id": "acad-east-cr-201",
+    "student_count": 30,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-022",
+    "room_id": "acad-east-cr-202",
+    "student_count": 31,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-023",
+    "room_id": "acad-east-cr-203",
+    "student_count": 50,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-024",
+    "room_id": "acad-east-cr-204",
+    "student_count": 51,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-025",
+    "room_id": "acad-east-cr-301",
+    "student_count": 52,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-026",
+    "room_id": "acad-east-cr-302",
+    "student_count": 49,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-027",
+    "room_id": "acad-east-cr-303",
+    "student_count": 44,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-028",
+    "room_id": "acad-east-cr-304",
+    "student_count": 45,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-029",
+    "room_id": "acad-east-cr-401",
+    "student_count": 54,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-030",
+    "room_id": "acad-east-cr-402",
+    "student_count": 44,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-031",
+    "room_id": "acad-east-cr-403",
+    "student_count": 43,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-032",
+    "room_id": "acad-east-cr-404",
+    "student_count": 54,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-033",
+    "room_id": "acad-east-cr-101",
+    "student_count": 56,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-034",
+    "room_id": "acad-east-cr-102",
+    "student_count": 28,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-035",
+    "room_id": "acad-east-cr-103",
+    "student_count": 29,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-036",
+    "room_id": "acad-east-cr-104",
+    "student_count": 30,
+    "type": "classroom"
+  },
+  {
+    "class_id": "class-037",
+    "room_id": "acad-east-cr-201",
+    "student_count": 30,
+    "type": "classroom"
+  },
+  {
+    "class_id": "lab-001",
+    "room_id": "lab-block-lab-101",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-002",
+    "room_id": "lab-block-lab-102",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-003",
+    "room_id": "lab-block-lab-201",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-004",
+    "room_id": "lab-block-lab-202",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-005",
+    "room_id": "lab-block-lab-301",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-006",
+    "room_id": "lab-block-lab-302",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-007",
+    "room_id": "lab-block-lab-101",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-008",
+    "room_id": "lab-block-lab-102",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-009",
+    "room_id": "lab-block-lab-201",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-010",
+    "room_id": "lab-block-lab-202",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-011",
+    "room_id": "lab-block-lab-301",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-012",
+    "room_id": "lab-block-lab-302",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-013",
+    "room_id": "lab-block-lab-101",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-014",
+    "room_id": "lab-block-lab-102",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-015",
+    "room_id": "lab-block-lab-201",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-016",
+    "room_id": "lab-block-lab-202",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-017",
+    "room_id": "lab-block-lab-301",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-018",
+    "room_id": "lab-block-lab-302",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-019",
+    "room_id": "lab-block-lab-101",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "lab-020",
+    "room_id": "lab-block-lab-102",
+    "student_count": 30,
+    "type": "lab"
+  },
+  {
+    "class_id": "seminar-001",
+    "room_id": "acad-east-sem-101",
+    "student_count": 55,
+    "type": "seminar_hall"
+  },
+  {
+    "class_id": "seminar-002",
+    "room_id": "acad-east-sem-201",
+    "student_count": 55,
+    "type": "seminar_hall"
+  },
+  {
+    "class_id": "seminar-003",
+    "room_id": "acad-east-sem-301",
+    "student_count": 55,
+    "type": "seminar_hall"
+  }
 ]

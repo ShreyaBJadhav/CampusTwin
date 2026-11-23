@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Html, Text } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import type { CampusBuilding as CampusBuildingData, RoomStatus } from '../types/campus'
 import { STATUS_COLORS, STATUS_LABELS } from '../constants/status'
 
@@ -20,8 +21,13 @@ const BUILDING_STATUS_COLORS: Record<RoomStatus, string> = {
   overloaded: '#F87171',
 }
 
+const TOOLTIP_WIDTH = 220
+const TOOLTIP_OFFSET = 16
+
 export function Building({ building, status, roomCount, utilization, selected, affected, onSelect }: BuildingProps) {
   const [hovered, setHovered] = useState(false)
+  const [tooltipPointer, setTooltipPointer] = useState<{ x: number; y: number } | null>(null)
+  const canvasWidth = useThree((state) => state.size.width)
   const [width, height, depth] = building.size
   const windowRows = Math.max(2, building.floors)
   const windowColumns = 4
@@ -29,6 +35,9 @@ export function Building({ building, status, roomCount, utilization, selected, a
   const ringThickness = 0.08
   const ringHeight = 0.2
   const ringY = ringHeight / 2
+  const tooltipLeft = tooltipPointer && tooltipPointer.x + TOOLTIP_OFFSET + TOOLTIP_WIDTH > canvasWidth
+    ? Math.max(8, tooltipPointer.x - TOOLTIP_OFFSET - TOOLTIP_WIDTH)
+    : (tooltipPointer?.x ?? 0) + TOOLTIP_OFFSET
 
   return (
     <group
@@ -41,14 +50,26 @@ export function Building({ building, status, roomCount, utilization, selected, a
         setHovered(true)
         document.body.style.cursor = 'pointer'
       }}
+      onPointerMove={(event) => {
+        setTooltipPointer({ x: event.nativeEvent.offsetX, y: event.nativeEvent.offsetY })
+      }}
       onPointerOut={() => {
         setHovered(false)
         document.body.style.cursor = 'auto'
       }}
     >
-      {hovered && (
-        <Html position={[0, height + 1.05, 0]} center style={{ pointerEvents: 'none' }}>
-          <div className="building-hover-tooltip" role="tooltip">
+      {hovered && tooltipPointer && (
+        <Html
+          position={[0, 0, 0]}
+          fullscreen
+          calculatePosition={(_object, _camera, size) => [size.width / 2, size.height / 2]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div
+            className="building-hover-tooltip"
+            role="tooltip"
+            style={{ left: tooltipLeft, top: tooltipPointer.y + TOOLTIP_OFFSET }}
+          >
             <strong className="building-hover-tooltip__name">{building.name}</strong>
             <span>Rooms <b>{roomCount}</b></span>
             <span>Utilization <b>{utilization.toFixed(1)}%</b></span>

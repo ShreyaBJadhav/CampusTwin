@@ -1,5 +1,6 @@
 import { Flag, MapPin, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { calculate_utilization } from '../api/campusApi'
 import { STATUS_COLORS } from '../constants/status'
 import type { CampusBuilding, Room, RoomStatus, RoomUtilization } from '../types/campus'
 import { StatusBadge } from './StatusBadge'
@@ -36,6 +37,17 @@ export function RoomDetail({ building, rooms, statuses, selectedRoom, buildingNa
   if (error) return <div className="panel-state panel-state--error">{error}</div>
 
   const buildingRooms = building ? rooms.filter((room) => building.source_building_ids.includes(room.building_id)) : []
+  const roomsByFloor = new Map<number | null, Room[]>()
+  for (const room of buildingRooms) {
+    const floorRooms = roomsByFloor.get(room.floor ?? null) ?? []
+    floorRooms.push(room)
+    roomsByFloor.set(room.floor ?? null, floorRooms)
+  }
+  const roomGroups = [...roomsByFloor].sort(([left], [right]) => {
+    if (left == null) return 1
+    if (right == null) return -1
+    return left - right
+  })
   const numericOccupancy = Number(occupancyInput)
   const exceedsCapacity = occupancyInput.trim() !== '' && Number.isFinite(numericOccupancy) && numericOccupancy > (selectedRoom?.capacity ?? 0)
   const negativeOccupancy = occupancyInput.trim() !== '' && Number.isFinite(numericOccupancy) && numericOccupancy < 0
@@ -81,23 +93,29 @@ export function RoomDetail({ building, rooms, statuses, selectedRoom, buildingNa
       ) : (
         <>
           <div className="room-list" aria-label={`Rooms in ${building?.name}`}>
-            {buildingRooms.map((room) => {
-              const active = selectedRoom?.id === room.id
-              const status = active ? selectedRoom.status : statuses[room.id]
-              return (
-                <button key={room.id} type="button" className={`room-list-row${active ? ' is-active' : ''}`} onClick={() => onSelectRoom(room.id)}>
-                  <span className="room-list-row__marker" style={{ backgroundColor: status ? STATUS_COLORS[status] : '#687975' }} />
-                  <span className="room-list-row__name"><strong>{room.id}</strong><small>{room.type}</small></span>
-                  <span className="room-list-row__occupancy">{room.occupancy}<i>/</i>{room.capacity}</span>
-                </button>
-              )
-            })}
+            {roomGroups.map(([floor, floorRooms]) => (
+              <section className="room-floor-group" key={floor ?? 'unspecified'}>
+                {floorNumber == null && <h3 className="room-floor-group__heading">{floor == null ? 'Floor not specified' : `Floor ${floor}`}</h3>}
+                {floorRooms.map((room) => {
+                  const active = selectedRoom?.id === room.id
+                  const status = active ? selectedRoom.status : statuses[room.id]
+                  const utilization = active ? selectedRoom.percentage : calculate_utilization(room).percentage
+                  return (
+                    <button key={room.id} type="button" className={`room-list-row${active ? ' is-active' : ''}`} onClick={() => onSelectRoom(room.id)}>
+                      <span className="room-list-row__marker" style={{ backgroundColor: status ? STATUS_COLORS[status] : '#687975' }} />
+                      <span className="room-list-row__name"><strong>{room.name ?? room.id}</strong><small>{room.type}</small></span>
+                      <span className="room-list-row__occupancy">{utilization.toFixed(1)}%</span>
+                    </button>
+                  )
+                })}
+              </section>
+            ))}
           </div>
 
           {selectedRoom ? (
             <section className="room-inspector" aria-label="Room details">
               <div className="room-inspector__top">
-                <div><p className="eyebrow">Room detail</p><h3>{selectedRoom.id}</h3></div>
+                <div><p className="eyebrow">Room detail</p><h3>{selectedRoom.name ?? selectedRoom.id}</h3></div>
                 <StatusBadge status={selectedRoom.status} />
               </div>
               <dl className="room-metrics">

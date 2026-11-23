@@ -82,10 +82,12 @@ export async function getRooms(): Promise<Room[]> {
   const rooms = USE_MOCK
     ? await requestMockData<Room[]>('mock_rooms.json')
     : await request<Room[]>(API_PATHS.rooms)
-  return rooms.map(({ id, building_id, type, capacity, occupancy }) => ({
+  return rooms.map(({ id, building_id, type, floor, name, capacity, occupancy }) => ({
     id,
     building_id,
     type,
+    floor,
+    name,
     capacity,
     occupancy,
   }))
@@ -106,32 +108,40 @@ export async function getSchedule(): Promise<ScheduleEntry[]> {
 export async function getFloorLayouts(rooms: Room[], buildings: CampusBuilding[]): Promise<FloorLayout[]> {
   return buildings.flatMap((building) => {
     const buildingRooms = rooms.filter((room) => building.source_building_ids.includes(room.building_id))
-    const roomIdsByFloor = Array.from({ length: building.floors }, () => [] as string[])
-    buildingRooms.forEach((room, index) => {
-      roomIdsByFloor[index % building.floors].push(room.id)
-    })
-    return roomIdsByFloor.map((room_ids, index) => ({
+    const floorNumbers = new Set(Array.from({ length: building.floors }, (_, index) => index + 1))
+    for (const room of buildingRooms) {
+      if (room.floor != null) floorNumbers.add(room.floor)
+    }
+    return [...floorNumbers].sort((left, right) => left - right).map((floor_number) => ({
       building_id: building.id,
-      floor_number: index + 1,
-      room_ids,
+      floor_number,
+      room_ids: buildingRooms.filter((room) => room.floor === floor_number).map((room) => room.id),
     }))
   })
 }
 
-export async function getBuildings(): Promise<CampusBuilding[]> {
-  if (USE_MOCK) return CAMPUS_BUILDINGS
+export async function getBuildings(rooms: Room[] = []): Promise<CampusBuilding[]> {
+  const withRoomScaledFootprint = (building: CampusBuilding): CampusBuilding => {
+    const roomCount = rooms.filter((room) => building.source_building_ids.includes(room.building_id)).length
+    const footprintScale = rooms.length === 0 ? 1 : Math.sqrt(Math.max(1, roomCount) / 6)
+    return {
+      ...building,
+      size: [4.6 * footprintScale, building.floors * 0.9, 3.6 * footprintScale],
+    }
+  }
+  if (USE_MOCK) return CAMPUS_BUILDINGS.map(withRoomScaledFootprint)
 
   const backendBuildings = await request<BackendBuilding[]>(API_PATHS.buildings)
   return backendBuildings.map((building, index) => {
     const layout = CAMPUS_BUILDINGS.find((candidate) => candidate.id === building.id)
-    if (layout) return { ...building, ...layout, id: building.id }
+    if (layout) return withRoomScaledFootprint({ ...building, ...layout, id: building.id })
 
     console.warn(`No local layout metadata for building "${building.id}"; using a fallback layout.`)
     return {
       ...building,
       source_building_ids: [building.id],
       position: [((index % 4) - 1.5) * 5.5, 0, Math.floor(index / 4) * 7 - 3] as [number, number, number],
-      size: [4.6, 2.7, 3.5] as [number, number, number],
+      size: [4.6, 1.8, 3.6] as [number, number, number],
       tone: '#516d7e',
       floors: 2,
     }

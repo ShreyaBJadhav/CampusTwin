@@ -1,10 +1,10 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Grid, Line, OrbitControls, Text } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { ScheduleEntry, CampusBuilding, FloorLayout, Room, RoomStatus } from '../types/campus'
 import { Building } from './Building'
-import { FloorRoomPlan3D } from './FloorRoomPlan3D'
+import { FloorRoomPlan3D, getFloorGridDimensions } from './FloorRoomPlan3D'
 import { FloorStack3D } from './FloorStack3D'
 import { RoomMarker } from './RoomMarker'
 
@@ -42,6 +42,16 @@ interface CampusBounds {
   maxY: number
   maxZ: number
 }
+
+const CAMPUS_CAMERA_AZIMUTH = 35 * Math.PI / 180
+const CAMPUS_CAMERA_ELEVATION = 40 * Math.PI / 180
+const CAMPUS_CAMERA_DIRECTION = [
+  Math.sin(CAMPUS_CAMERA_AZIMUTH) * Math.cos(CAMPUS_CAMERA_ELEVATION),
+  Math.sin(CAMPUS_CAMERA_ELEVATION),
+  Math.cos(CAMPUS_CAMERA_AZIMUTH) * Math.cos(CAMPUS_CAMERA_ELEVATION),
+]
+const FLOOR_CAMERA_LENGTH = Math.hypot(8.5, 11, 10)
+const FLOOR_CAMERA_DIRECTION = [8.5 / FLOOR_CAMERA_LENGTH, 11 / FLOOR_CAMERA_LENGTH, 10 / FLOOR_CAMERA_LENGTH]
 
 function markerPosition(room: Room, rooms: Room[], buildings: CampusBuilding[]): [number, number, number] {
   const building = buildings.find((item) => item.source_building_ids.includes(room.building_id))
@@ -84,12 +94,14 @@ function buildingBounds(buildings: CampusBuilding[]): CampusBounds {
   for (const building of buildings) {
     const [x, y, z] = building.position
     const [width, height, depth] = building.size
-    bounds.minX = Math.min(bounds.minX, x - width / 2)
+    const halfWidth = (width + 0.42) / 2
+    const halfDepth = (depth + 0.42) / 2
+    bounds.minX = Math.min(bounds.minX, x - halfWidth)
     bounds.minY = Math.min(bounds.minY, y)
-    bounds.minZ = Math.min(bounds.minZ, z - depth / 2)
-    bounds.maxX = Math.max(bounds.maxX, x + width / 2)
-    bounds.maxY = Math.max(bounds.maxY, y + height + 0.42)
-    bounds.maxZ = Math.max(bounds.maxZ, z + depth / 2)
+    bounds.minZ = Math.min(bounds.minZ, z - halfDepth)
+    bounds.maxX = Math.max(bounds.maxX, x + halfWidth)
+    bounds.maxY = Math.max(bounds.maxY, y + height + 0.4)
+    bounds.maxZ = Math.max(bounds.maxZ, z + halfDepth)
   }
   if (buildings.length === 0) {
     bounds.minX = -5
@@ -100,30 +112,15 @@ function buildingBounds(buildings: CampusBuilding[]): CampusBounds {
     bounds.maxZ = 5
   }
 
-  const centerX = (bounds.minX + bounds.maxX) / 2
-  const centerY = (bounds.minY + bounds.maxY) / 2
-  const centerZ = (bounds.minZ + bounds.maxZ) / 2
-  const halfWidth = (bounds.maxX - bounds.minX) * 0.55
-  const halfHeight = (bounds.maxY - bounds.minY) * 0.55
-  const halfDepth = (bounds.maxZ - bounds.minZ) * 0.55
-  return {
-    minX: centerX - halfWidth,
-    minY: centerY - halfHeight,
-    minZ: centerZ - halfDepth,
-    maxX: centerX + halfWidth,
-    maxY: centerY + halfHeight,
-    maxZ: centerZ + halfDepth,
-  }
+  return bounds
 }
 
-function fitDistanceToBounds(bounds: CampusBounds, aspect: number): number {
+function fitDistanceToBounds(bounds: CampusBounds, aspect: number, direction: number[], corners?: [number, number, number][]): number {
   const center = [
     (bounds.minX + bounds.maxX) / 2,
     (bounds.minY + bounds.maxY) / 2,
     (bounds.minZ + bounds.maxZ) / 2,
   ]
-  const directionLength = Math.hypot(8.5, 11, 10)
-  const direction = [8.5 / directionLength, 11 / directionLength, 10 / directionLength]
   const forward = direction.map((value) => -value)
   const normalize = (vector: number[]) => {
     const length = Math.hypot(...vector)
@@ -141,44 +138,92 @@ function fitDistanceToBounds(bounds: CampusBounds, aspect: number): number {
   const tangentHorizontal = tangentVertical * aspect
   let distance = 0
 
-  for (const x of [bounds.minX, bounds.maxX]) {
-    for (const y of [bounds.minY, bounds.maxY]) {
-      for (const z of [bounds.minZ, bounds.maxZ]) {
-        const corner = [x - center[0], y - center[1], z - center[2]]
-        const depth = dot(corner, direction)
-        distance = Math.max(
-          distance,
-          depth + Math.abs(dot(corner, right)) / tangentHorizontal,
-          depth + Math.abs(dot(corner, up)) / tangentVertical,
-        )
-      }
-    }
+  const points = corners ?? [
+    ...[bounds.minX, bounds.maxX].flatMap((x) =>
+      [bounds.minY, bounds.maxY].flatMap((y) =>
+        [bounds.minZ, bounds.maxZ].map((z) => [x, y, z] as [number, number, number]),
+      ),
+    ),
+  ]
+  for (const [x, y, z] of points) {
+    const corner = [x - center[0], y - center[1], z - center[2]]
+    const depth = dot(corner, direction)
+    distance = Math.max(
+      distance,
+      depth + Math.abs(dot(corner, right)) / tangentHorizontal,
+      depth + Math.abs(dot(corner, up)) / tangentVertical,
+    )
   }
   return distance
 }
 
-function CameraRig({ target, controlsRef, overview, overviewBounds, resetToken }: {
+function fitOverviewDistanceToBounds(bounds: CampusBounds, aspect: number, buildings: CampusBuilding[]): number {
+  const meshCorners = buildings.flatMap((building) => {
+    const [x, y, z] = building.position
+    const [width, height, depth] = building.size
+    const halfWidth = (width + 0.42) / 2
+    const halfDepth = (depth + 0.42) / 2
+    return [x - halfWidth, x + halfWidth].flatMap((cornerX) =>
+      [y, y + height + 0.4].flatMap((cornerY) =>
+        [z - halfDepth, z + halfDepth].map((cornerZ) => [cornerX, cornerY, cornerZ] as [number, number, number]),
+      ),
+    )
+  })
+  return fitDistanceToBounds(bounds, aspect, CAMPUS_CAMERA_DIRECTION, meshCorners.length > 0 ? meshCorners : undefined) * 1.1
+}
+
+function CameraRig({ target, controlsRef, overview, buildings, fitToBounds, fitBounds, resetToken }: {
   target: [number, number, number]
   controlsRef: React.RefObject<OrbitControlsImpl | null>
   overview: boolean
-  overviewBounds: CampusBounds
+  buildings: CampusBuilding[]
+  fitToBounds: boolean
+  fitBounds: CampusBounds
   resetToken: number
 }) {
   const { camera, size } = useThree()
   const moving = useRef(true)
-  const overviewCenter: [number, number, number] = [
-    (overviewBounds.minX + overviewBounds.maxX) / 2,
-    (overviewBounds.minY + overviewBounds.maxY) / 2,
-    (overviewBounds.minZ + overviewBounds.maxZ) / 2,
+  const hasOverviewFrame = useRef(false)
+  const lastResetToken = useRef(resetToken)
+  const fitCenter: [number, number, number] = [
+    (fitBounds.minX + fitBounds.maxX) / 2,
+    (fitBounds.minY + fitBounds.maxY) / 2,
+    (fitBounds.minZ + fitBounds.maxZ) / 2,
   ]
-  const directionLength = Math.hypot(8.5, 11, 10)
-  const fitDistance = fitDistanceToBounds(overviewBounds, size.width / size.height) * 0.84
-  const cameraTarget: [number, number, number] = overview ? overviewCenter : target
+  const direction = overview ? CAMPUS_CAMERA_DIRECTION : FLOOR_CAMERA_DIRECTION
+  const directionLength = Math.hypot(...direction)
+  const fitDistance = overview
+    ? fitOverviewDistanceToBounds(fitBounds, size.height > 0 ? size.width / size.height : 1, buildings)
+    : fitDistanceToBounds(fitBounds, size.height > 0 ? size.width / size.height : 1, direction) * 1.05
+  const cameraTarget: [number, number, number] = fitToBounds ? fitCenter : target
   const [targetX, targetY, targetZ] = cameraTarget
 
   useEffect(() => {
-    moving.current = true
-  }, [fitDistance, overview, resetToken, targetX, targetY, targetZ])
+    if (!overview) moving.current = true
+  }, [fitDistance, fitToBounds, overview, resetToken, targetX, targetY, targetZ])
+
+  useLayoutEffect(() => {
+    const resetRequested = lastResetToken.current !== resetToken
+    lastResetToken.current = resetToken
+    if (!overview || !fitToBounds || size.width <= 0 || size.height <= 0) return
+
+    if (resetRequested && hasOverviewFrame.current) {
+      moving.current = true
+    } else {
+      const destination = {
+        x: targetX + direction[0] / directionLength * fitDistance,
+        y: targetY + direction[1] / directionLength * fitDistance,
+        z: targetZ + direction[2] / directionLength * fitDistance,
+      }
+      camera.position.set(destination.x, destination.y, destination.z)
+      if (controlsRef.current) {
+        controlsRef.current.target.set(targetX, targetY, targetZ)
+        controlsRef.current.update()
+      }
+      moving.current = false
+    }
+    hasOverviewFrame.current = true
+  }, [camera, controlsRef, direction, directionLength, fitDistance, fitToBounds, overview, resetToken, size.height, size.width, targetX, targetY, targetZ])
 
   useFrame((_, delta) => {
     if (!moving.current) return
@@ -186,11 +231,11 @@ function CameraRig({ target, controlsRef, overview, overviewBounds, resetToken }
     const x = targetX
     const y = targetY
     const z = targetZ
-    const destination = overview
+    const destination = fitToBounds
       ? {
-        x: x + 8.5 / directionLength * fitDistance,
-        y: y + 11 / directionLength * fitDistance,
-        z: z + 10 / directionLength * fitDistance,
+        x: x + direction[0] / directionLength * fitDistance,
+        y: y + direction[1] / directionLength * fitDistance,
+        z: z + direction[2] / directionLength * fitDistance,
       }
       : { x: x + 8.5, y: y + 8.2, z: z + 10 }
     camera.position.lerp(destination, ease)
@@ -207,26 +252,30 @@ function CameraRig({ target, controlsRef, overview, overviewBounds, resetToken }
 
 function CampusContents(props: CampusSceneProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
+  const canvasSize = useThree((state) => state.size)
   const selectedBuilding = props.buildings.find((building) => building.id === props.selectedBuildingId)
   const selectedRoom = props.rooms.find((room) => room.id === props.selectedRoomId)
   const selectedBuildingFloors = props.floorLayouts.filter((floor) => floor.building_id === selectedBuilding?.id)
   const selectedFloorLayout = selectedBuildingFloors.find((floor) => floor.floor_number === props.selectedFloor)
   const focusedRoomPosition = selectedRoom ? markerPosition(selectedRoom, props.rooms, props.buildings) : null
-  const selectedFloorRoomIndex = selectedFloorLayout?.room_ids.indexOf(selectedRoom?.id ?? '') ?? -1
-  const floorColumns = selectedFloorLayout ? Math.min(3, selectedFloorLayout.room_ids.length) : 1
-  const floorRows = selectedFloorLayout ? Math.ceil(selectedFloorLayout.room_ids.length / floorColumns) : 1
-  const selectedRoomPlanPosition: [number, number, number] | null = selectedBuilding && selectedFloorLayout && selectedFloorRoomIndex >= 0
-    ? [
-      selectedBuilding.position[0] + (selectedFloorRoomIndex % floorColumns - (floorColumns - 1) / 2) * 3.05,
-      0.35,
-      selectedBuilding.position[2] + (Math.floor(selectedFloorRoomIndex / floorColumns) - (floorRows - 1) / 2) * 2.72,
-    ]
-    : null
   const overview = props.viewMode === 'campus'
   const overviewBounds = buildingBounds(props.buildings)
-  const focusTarget: [number, number, number] = props.viewMode === 'floor' && selectedRoomPlanPosition
-    ? selectedRoomPlanPosition
-    : focusedRoomPosition && props.viewMode === 'campus'
+  const overviewAspect = canvasSize.height > 0 ? canvasSize.width / canvasSize.height : 1
+  const overviewFitDistance = fitOverviewDistanceToBounds(overviewBounds, overviewAspect, props.buildings)
+  const floorDimensions = getFloorGridDimensions(selectedFloorLayout?.room_ids.length ?? 0)
+  const floorBounds: CampusBounds | null = selectedBuilding && selectedFloorLayout
+    ? {
+      minX: selectedBuilding.position[0] - floorDimensions.width / 2,
+      minY: -0.08,
+      minZ: selectedBuilding.position[2] - floorDimensions.depth / 2 - 0.8,
+      maxX: selectedBuilding.position[0] + floorDimensions.width / 2,
+      maxY: 1.05,
+      maxZ: selectedBuilding.position[2] + floorDimensions.depth / 2,
+    }
+    : null
+  const fitToBounds = overview || props.viewMode === 'floor'
+  const fitBounds = props.viewMode === 'floor' && floorBounds ? floorBounds : overviewBounds
+  const focusTarget: [number, number, number] = focusedRoomPosition && props.viewMode === 'campus'
       ? [focusedRoomPosition[0], 0, focusedRoomPosition[2]]
     : selectedBuilding
       ? [selectedBuilding.position[0], props.viewMode === 'floors' ? (selectedBuildingFloors.length - 1) * 0.75 : 0, selectedBuilding.position[2]]
@@ -236,19 +285,20 @@ function CampusContents(props: CampusSceneProps) {
   return (
     <>
       <color attach="background" args={['#0E1729']} />
-      <fog attach="fog" args={['#0E1729', 25, 48]} />
-      <hemisphereLight args={['#f4f7ff', '#8392aa', 1.8]} />
+      <fog attach="fog" args={['#0E1729', overview ? 70 : 25, overview ? 150 : 48]} />
+      <hemisphereLight args={['#f4f7ff', '#8392aa', overview ? 3 : 1.8]} />
+      {overview && <ambientLight intensity={0.8} />}
       <directionalLight position={[-8, 18, 8]} intensity={2.2} />
-      <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} overviewBounds={overviewBounds} resetToken={props.cameraResetToken} />
-      <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={70} maxPolarAngle={Math.PI / 2.05} />
+      <CameraRig target={focusTarget} controlsRef={controlsRef} overview={overview} buildings={props.buildings} fitToBounds={fitToBounds} fitBounds={fitBounds} resetToken={props.cameraResetToken} />
+      <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={overview ? Math.max(overviewFitDistance * 1.4, 24) : 70} maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-        <planeGeometry args={[42, 32]} />
+        <planeGeometry args={[200, 200]} />
         <meshBasicMaterial color="#0E1729" />
       </mesh>
       {props.viewMode === 'campus' && (
         <>
           <Grid
-            args={[42, 32]}
+            args={[100, 100]}
             position={[0, 0.005, 0]}
             cellSize={1}
             cellThickness={0.18}
@@ -259,9 +309,10 @@ function CampusContents(props: CampusSceneProps) {
             fadeDistance={30}
             fadeStrength={1.5}
           />
-          <mesh position={[0, 0.015, 0]}><boxGeometry args={[1.8, 0.025, 18]} /><meshBasicMaterial color="#2A3A57" /></mesh>
-          <mesh position={[0, 0.02, 0]}><boxGeometry args={[18, 0.025, 1.5]} /><meshBasicMaterial color="#2A3A57" /></mesh>
-          <mesh position={[0, 0.025, -0.2]}><boxGeometry args={[18, 0.025, 1.15]} /><meshBasicMaterial color="#2A3A57" /></mesh>
+          <mesh position={[0, 0.015, 8]}><boxGeometry args={[14, 0.025, 7]} /><meshBasicMaterial color="#15233A" /></mesh>
+          <mesh position={[0, 0.045, 13]}><boxGeometry args={[1.8, 0.025, 12]} /><meshBasicMaterial color="#33476B" /></mesh>
+          <mesh position={[0, 0.05, 8]}><boxGeometry args={[14, 0.025, 1.4]} /><meshBasicMaterial color="#33476B" /></mesh>
+          <mesh position={[0, 0.05, 4]}><boxGeometry args={[1.4, 0.025, 1.3]} /><meshBasicMaterial color="#33476B" /></mesh>
           {props.buildings.map((building) => {
             const metrics = buildingMetrics(building, props.rooms)
             return (
