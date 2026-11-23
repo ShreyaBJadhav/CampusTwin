@@ -9,7 +9,7 @@ DATA = ROOT / "data"
 BUILDING_NAMES = {
     "academic-east": "Academic East",
     "academic-west": "Academic West",
-    "science-east": "Science East",
+    "science-west": "Science West",
     "library-building": "Library",
     "administration": "Administration",
 }

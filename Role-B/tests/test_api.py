@@ -48,18 +48,18 @@ def test_endpoints_and_over_capacity(tmp_path):
     assert len(client.get("/buildings").json()) == building_count
     assert client.get("/rooms?building_id=academic-east").status_code == 200
     assert client.get("/rooms?type=lab").status_code == 200
-    detail = client.get("/rooms/classroom-101")
+    detail = client.get("/rooms/acad-east-cr-101")
     assert detail.status_code == 200 and "schedule_entries" in detail.json()
     assert client.get("/buildings/academic-east/rooms").status_code == 200
     assert client.get("/buildings/missing/rooms").status_code == 404
     assert client.get("/rooms/not-real").status_code == 404
     assert client.get("/schedule").status_code == 200
-    assert client.get("/schedule?room_id=classroom-101").status_code == 200
-    over = client.get("/rooms/admin-meeting").json()
-    assert over["occupancy"] == room_fixtures["admin-meeting"]["occupancy"]
-    assert over["capacity"] == room_fixtures["admin-meeting"]["capacity"]
-    updated = client.patch("/rooms/classroom-101/occupancy", json={"current_occupancy": 50})
+    assert client.get("/schedule?room_id=acad-east-cr-101").status_code == 200
+    over = client.get("/rooms/admin-meeting-103").json()
+    assert over["occupancy"] == room_fixtures["admin-meeting-103"]["occupancy"]
+    assert over["capacity"] == room_fixtures["admin-meeting-103"]["capacity"]
+    updated = client.patch("/rooms/acad-east-cr-101/occupancy", json={"current_occupancy": 50})
     assert updated.status_code == 200 and updated.json()["occupancy"] == 50
-    assert client.get("/rooms/classroom-101").json()["occupancy"] == 50
-    assert client.patch("/rooms/classroom-101/occupancy", json={"current_occupancy": -1}).status_code == 422
+    assert client.get("/rooms/acad-east-cr-101").json()["occupancy"] == 50
+    assert client.patch("/rooms/acad-east-cr-101/occupancy", json={"current_occupancy": -1}).status_code == 422
     assert client.patch("/rooms/no-such-room/occupancy", json={"current_occupancy": 1}).status_code == 404

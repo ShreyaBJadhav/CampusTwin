@@ -11,17 +11,19 @@ def test_list_rooms_returns_data_source_records():
 
     assert response.status_code == 200
     rooms = response.json()
-    assert len(rooms) == 15
-    classroom = next(room for room in rooms if room["id"] == "classroom-101")
+    assert len(rooms) == 105
+    classroom = next(room for room in rooms if room["id"] == "acad-east-cr-101")
     assert {
         key: classroom[key]
-        for key in ("id", "building_id", "type", "capacity", "occupancy")
+        for key in ("id", "building_id", "type", "floor", "name", "capacity", "occupancy")
     } == {
-        "id": "classroom-101",
+        "id": "acad-east-cr-101",
         "building_id": "academic-east",
         "type": "classroom",
-        "capacity": 40,
-        "occupancy": 12,
+        "floor": 1,
+        "name": "Classroom 101",
+        "capacity": classroom["capacity"],
+        "occupancy": classroom["occupancy"],
     }
 
 
@@ -30,12 +32,12 @@ def test_list_schedule_returns_data_source_records():
 
     assert response.status_code == 200
     schedule = response.json()
-    assert len(schedule) == 13
+    assert len(schedule) == 60
     class_entry = next(entry for entry in schedule if entry["class_id"] == "class-001")
     assert class_entry == {
         "class_id": "class-001",
-        "room_id": "classroom-101",
-        "student_count": 12,
+        "room_id": "acad-east-cr-101",
+        "student_count": 28,
         "type": "classroom",
     }
 

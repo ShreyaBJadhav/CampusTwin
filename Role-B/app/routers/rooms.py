@@ -26,6 +26,7 @@ def get_room(room_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=f"Room '{room_id}' was not found")
     return {
         "id": room.id, "building_id": room.building_id, "type": room.type,
+        "floor": room.floor, "name": room.name,
         "capacity": room.capacity, "occupancy": room.occupancy,
         "last_updated": room.last_updated,
         "schedule_entries": [ScheduleOut.model_validate(x).model_dump() for x in room.schedule_entries]

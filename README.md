@@ -10,15 +10,37 @@ Prerequisites: Python 3.10+ and Node.js/npm.
 
 ### 1. Set up and start the backend
 
-In the first PowerShell terminal, from the repository root:
+In the first PowerShell terminal, from the repository root, create and
+activate the backend virtual environment once:
 
 ```powershell
 Set-Location .\Role-B
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-python -m app.seed
+if (-not (Test-Path .\.env)) { Copy-Item .env.example .env }
+```
+
+To reset the database from the canonical root fixtures, first stop any
+running backend with `Ctrl+C`. Then run these commands from the repository
+root. The reset script refuses to run while port 8000 is in use, restores
+Role-B fixture files if invalid or different, deletes the database and
+SQLite sidecars, seeds from scratch, and checks the stored rows against the
+fixtures. It also checks the API in-process for the room/building counts,
+status distribution, average utilization, classroom-105 occupancy, and the
+classroom-101 simulation; it does not occupy port 8000:
+
+```powershell
+Set-Location .\Role-B
+.\.venv\Scripts\Activate.ps1
+python .\reset_db.py
+```
+
+After reset, or for a normal start when the database is already seeded, run:
+
+```powershell
+Set-Location .\Role-B
+.\.venv\Scripts\Activate.ps1
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 

@@ -59,6 +59,8 @@ class RoomResponse(BaseModel):
     id: str
     building_id: str
     type: str
+    floor: int
+    name: str
     capacity: int
     occupancy: int
 

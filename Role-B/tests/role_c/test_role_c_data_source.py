@@ -21,6 +21,8 @@ def test_database_adapters_return_contract_fields_and_coerce_values(monkeypatch)
                 id="room-1",
                 building_id="building-1",
                 type="classroom",
+                floor=1,
+                name="Test Classroom",
                 capacity=40,
                 occupancy=12,
             )
@@ -43,6 +45,8 @@ def test_database_adapters_return_contract_fields_and_coerce_values(monkeypatch)
             "id": "room-1",
             "building_id": "building-1",
             "type": "classroom",
+            "floor": 1,
+            "name": "Test Classroom",
             "capacity": 40,
             "occupancy": 12,
         }
