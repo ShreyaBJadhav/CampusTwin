@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDownUp, MapPin, Search } from 'lucide-react'
-import { getBuildings, getFloorLayouts, getNavigationGraph, getNavigationRoute, getRooms } from '../api/campusApi'
-import type { CampusBuilding, FloorLayout, NavigationGraph, NavigationNode, NavigationRoute, Room } from '../types/campus'
+import { ArrowDownUp, MapPin, Pause, Play, RotateCcw, Search } from 'lucide-react'
+import { getBuildings, getFloorLayouts, getNavigationGraph, getNavigationRoute, getRooms, getUtilization } from '../api/campusApi'
+import type { CampusBuilding, FloorLayout, NavigationGraph, NavigationNode, NavigationRoute, Room, RoomStatus } from '../types/campus'
 import { NavigationScene } from './NavigationScene'
 import { RoutePageFrame } from './RoutePageFrame'
 
@@ -103,11 +103,17 @@ export function NavigationPage() {
   const [graph, setGraph] = useState<NavigationGraph | null>(null)
   const [buildings, setBuildings] = useState<CampusBuilding[]>([])
   const [rooms, setRooms] = useState<Room[]>([])
+  const [roomStatuses, setRoomStatuses] = useState<Record<string, RoomStatus>>({})
   const [floorLayouts, setFloorLayouts] = useState<FloorLayout[]>([])
   const [fromId, setFromId] = useState('')
   const [toId, setToId] = useState('')
   const [avoidStairs, setAvoidStairs] = useState(false)
   const [route, setRoute] = useState<NavigationRoute | null>(null)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [playbackComplete, setPlaybackComplete] = useState(false)
+  const [playbackSpeed, setPlaybackSpeed] = useState(1)
+  const [restartToken, setRestartToken] = useState(0)
+  const [activeStep, setActiveStep] = useState(0)
   const [loading, setLoading] = useState(true)
   const [requestingRoute, setRequestingRoute] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -118,11 +124,15 @@ export function NavigationPage() {
     async function load() {
       try {
         const [loadedGraph, loadedRooms] = await Promise.all([getNavigationGraph(), getRooms()])
-        const loadedBuildings = await getBuildings(loadedRooms)
+        const [loadedBuildings, loadedUtilizations] = await Promise.all([
+          getBuildings(loadedRooms),
+          Promise.all(loadedRooms.map(async (room) => [room.id, await getUtilization(room.id)] as const)),
+        ])
         const loadedFloorLayouts = await getFloorLayouts(loadedRooms, loadedBuildings)
         if (!active) return
         setGraph(loadedGraph)
         setRooms(loadedRooms)
+        setRoomStatuses(Object.fromEntries(loadedUtilizations.map(([id, utilization]) => [id, utilization.status])))
         setBuildings(loadedBuildings)
         setFloorLayouts(loadedFloorLayouts)
         setFromId(loadedGraph.nodes.find((node) => node.type === 'gate')?.id ?? '')
@@ -149,10 +159,15 @@ export function NavigationPage() {
     if (!fromId || !toId) return
     setRequestingRoute(true)
     setRoute(null)
+    setIsPlaying(false)
+    setPlaybackComplete(false)
     setRouteError(null)
     try {
       const result = await getNavigationRoute({ from_id: fromId, to_id: toId, avoid_stairs: avoidStairs })
       setRoute(result)
+      setActiveStep(0)
+      setPlaybackComplete(false)
+      setRestartToken((token) => token + 1)
     } catch (cause) {
       setRouteError(cause instanceof Error ? cause.message : 'Unable to calculate this route.')
     } finally {
@@ -209,9 +224,51 @@ export function NavigationPage() {
                     <div><span>Distance</span><strong>{route.distance_m?.toLocaleString() ?? '—'} m</strong></div>
                     <div><span>Estimated time</span><strong>{route.duration_min?.toFixed(0) ?? '—'} min</strong></div>
                   </div>
+                  <div className="navigation-playback" aria-label="Route playback controls">
+                    <div className="navigation-playback__actions">
+                      <button type="button" onClick={() => {
+                        if (playbackComplete) {
+                          setRestartToken((token) => token + 1)
+                          setActiveStep(0)
+                          setPlaybackComplete(false)
+                        }
+                        setIsPlaying(true)
+                      }} disabled={isPlaying || route.path_nodes.length < 2} aria-label="Play route">
+                        <Play size={14} /> Play
+                      </button>
+                      <button type="button" onClick={() => setIsPlaying(false)} disabled={!isPlaying} aria-label="Pause route">
+                        <Pause size={14} /> Pause
+                      </button>
+                      <button type="button" onClick={() => {
+                        setIsPlaying(false)
+                        setActiveStep(0)
+                        setPlaybackComplete(false)
+                        setRestartToken((token) => token + 1)
+                      }} disabled={route.path_nodes.length < 2} aria-label="Restart route">
+                        <RotateCcw size={14} /> Restart
+                      </button>
+                    </div>
+                    <div className="navigation-playback__speeds" aria-label="Playback speed">
+                      {[1, 4, 10].map((speed) => (
+                        <button
+                          key={speed}
+                          type="button"
+                          className={playbackSpeed === speed ? 'is-selected' : ''}
+                          aria-pressed={playbackSpeed === speed}
+                          onClick={() => setPlaybackSpeed(speed)}
+                        >
+                          {speed}x
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <h3>Route steps <span>{routeSteps.length}</span></h3>
                   <ol className="navigation-step-list">
-                    {routeSteps.map((step, index) => <li key={`${route.path_nodes[index]}-${index}`}><i>{index + 1}</i><span>{step}</span></li>)}
+                    {routeSteps.map((step, index) => (
+                      <li key={`${route.path_nodes[index]}-${index}`} className={index === activeStep ? 'is-active' : ''} aria-current={index === activeStep ? 'step' : undefined}>
+                        <i>{index + 1}</i><span>{step}</span>
+                      </li>
+                    ))}
                   </ol>
                 </div>
               )}
@@ -220,7 +277,23 @@ export function NavigationPage() {
         </aside>
         <div className="navigation-map-panel">
           {graph ? (
-            <NavigationScene graph={graph} route={route} buildings={buildings} rooms={rooms} floorLayouts={floorLayouts} />
+            <NavigationScene
+              graph={graph}
+              route={route}
+              buildings={buildings}
+              rooms={rooms}
+              statuses={roomStatuses}
+              floorLayouts={floorLayouts}
+              activeStep={activeStep}
+              isPlaying={isPlaying}
+              speed={playbackSpeed}
+              restartToken={restartToken}
+              onStepChange={setActiveStep}
+              onComplete={() => {
+                setIsPlaying(false)
+                setPlaybackComplete(true)
+              }}
+            />
           ) : (
             <div className="navigation-map-placeholder">
             <div className="navigation-map-placeholder__mark"><MapPin size={22} /></div>

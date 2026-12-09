@@ -1,10 +1,13 @@
-import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Grid, Html, Line, OrbitControls, Text } from '@react-three/drei'
 import { Vector3 } from 'three'
-import type { Line2 } from 'three-stdlib'
+import type { Group } from 'three'
+import type { Line2, OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { getFloorGridDimensions, getFloorGridPosition } from './FloorRoomPlan3D'
-import type { CampusBuilding, FloorLayout, NavigationGraph, NavigationNode, NavigationRoute, Room } from '../types/campus'
+import { FloorStack3D } from './FloorStack3D'
+import { StatusBadge } from './StatusBadge'
+import type { CampusBuilding, FloorLayout, NavigationGraph, NavigationNode, NavigationRoute, Room, RoomStatus } from '../types/campus'
 
 type Point3 = [number, number, number]
 
@@ -13,12 +16,18 @@ interface NavigationSceneProps {
   route: NavigationRoute | null
   buildings: CampusBuilding[]
   rooms: Room[]
+  statuses: Record<string, RoomStatus>
   floorLayouts: FloorLayout[]
+  activeStep: number
+  isPlaying: boolean
+  speed: number
+  restartToken: number
+  onStepChange: (stepIndex: number) => void
+  onComplete: () => void
 }
 
 function mapNodePosition(
   node: NavigationNode,
-  graph: NavigationGraph,
   buildings: CampusBuilding[],
   rooms: Room[],
   floorLayouts: FloorLayout[],
@@ -77,7 +86,7 @@ function buildNodePositions(
 ): Map<string, Point3> {
   const positions = new Map<string, Point3>()
   for (const node of graph.nodes) {
-    const position = mapNodePosition(node, graph, buildings, rooms, floorLayouts)
+    const position = mapNodePosition(node, buildings, rooms, floorLayouts)
     if (position) {
       positions.set(node.id, position)
     } else {
@@ -98,38 +107,91 @@ function RouteLine({ points }: { points: Point3[] }) {
   return <Line ref={lineRef} points={points} color="#45eaff" lineWidth={2.6} dashed dashSize={0.52} gapSize={0.28} dashOffset={0} />
 }
 
-function RoutePulse({ points }: { points: Point3[] }) {
-  const marker = useRef<THREE.Mesh>(null)
+function PersonMarker({
+  points,
+  segmentDistances,
+  stepIndices,
+  isPlaying,
+  speed,
+  restartToken,
+  onStepChange,
+  onComplete,
+}: {
+  points: Point3[]
+  segmentDistances: number[]
+  stepIndices: number[]
+  isPlaying: boolean
+  speed: number
+  restartToken: number
+  onStepChange: (stepIndex: number) => void
+  onComplete: () => void
+}) {
+  const marker = useRef<Group>(null)
   const elapsed = useRef(0)
+  const lastStep = useRef(-1)
+  const finished = useRef(false)
+  const lastRestartToken = useRef(restartToken)
   const vector = useMemo(() => new Vector3(), [])
   const segments = useMemo(() => {
     const coordinates = points.map((point) => new Vector3(...point))
-    const lengths = coordinates.slice(1).map((point, index) => point.distanceTo(coordinates[index]))
-    return { coordinates, lengths, total: lengths.reduce((sum, length) => sum + length, 0) }
-  }, [points])
+    const lengths = coordinates.slice(1).map((point, index) => segmentDistances[index] || point.distanceTo(coordinates[index]))
+    const durations = lengths.map((length) => length / (1.3 * speed))
+    return { coordinates, durations, total: durations.reduce((sum, duration) => sum + duration, 0) }
+  }, [points, segmentDistances, speed])
 
   useFrame((_, delta) => {
-    if (!marker.current || segments.total === 0) return
-    elapsed.current = (elapsed.current + delta * 0.65) % 1
-    let remaining = segments.total * elapsed.current
-    for (let index = 0; index < segments.lengths.length; index += 1) {
-      const length = segments.lengths[index]
-      if (remaining <= length || index === segments.lengths.length - 1) {
-        const progress = length > 0 ? remaining / length : 0
-        vector.copy(segments.coordinates[index]).lerp(segments.coordinates[index + 1], progress)
-        marker.current.position.set(vector.x, 0.3, vector.z)
+    if (!marker.current) return
+    if (segments.total === 0) {
+      if (segments.coordinates[0]) {
+        marker.current.position.set(segments.coordinates[0].x, segments.coordinates[0].y + 0.55, segments.coordinates[0].z)
+      }
+      return
+    }
+    if (lastRestartToken.current !== restartToken) {
+      lastRestartToken.current = restartToken
+      elapsed.current = 0
+      lastStep.current = stepIndices[0] ?? 0
+      finished.current = false
+      onStepChange(lastStep.current)
+    } else if (isPlaying) {
+      elapsed.current = Math.min(segments.total, elapsed.current + delta)
+    }
+
+    let remaining = elapsed.current
+    let segmentIndex = segments.durations.length - 1
+    let progress = 1
+    for (let index = 0; index < segments.durations.length; index += 1) {
+      const duration = segments.durations[index]
+      if (remaining <= duration || index === segments.durations.length - 1) {
+        segmentIndex = index
+        progress = duration > 0 ? Math.min(1, remaining / duration) : 1
         break
       }
-      remaining -= length
+      remaining -= duration
+    }
+    vector.copy(segments.coordinates[segmentIndex]).lerp(segments.coordinates[segmentIndex + 1], progress)
+    marker.current.position.set(vector.x, vector.y + 0.55, vector.z)
+
+    const stepIndex = elapsed.current === 0
+      ? stepIndices[0] ?? 0
+      : stepIndices[segmentIndex + 1] ?? stepIndices[stepIndices.length - 1] ?? 0
+    if (stepIndex !== lastStep.current) {
+      lastStep.current = stepIndex
+      onStepChange(stepIndex)
+    }
+    if (isPlaying && elapsed.current >= segments.total && !finished.current) {
+      finished.current = true
+      onComplete()
     }
   })
 
-  if (points.length < 2) return null
+  if (points.length === 0) return null
   return (
-    <mesh ref={marker} raycast={() => null}>
-      <sphereGeometry args={[0.075, 12, 12]} />
-      <meshBasicMaterial color="#b9fbff" />
-    </mesh>
+    <group ref={marker} raycast={() => null}>
+      <Html center sprite distanceFactor={10} style={{ pointerEvents: 'none' }}>
+        <span className="navigation-person-marker" aria-label="Simulated pedestrian">🚶</span>
+      </Html>
+    </group>
   )
 }
 
@@ -183,21 +245,137 @@ function NavigationBuilding({ building, dimmed }: { building: CampusBuilding; di
   )
 }
 
-function NavigationSceneContents({ graph, route, buildings, rooms, floorLayouts }: NavigationSceneProps) {
+function NavigationCamera({ target, focusKey, controlsRef }: {
+  target: Point3 | null
+  focusKey: string | null
+  controlsRef: React.RefObject<OrbitControlsImpl | null>
+}) {
+  const { camera } = useThree()
+  const moving = useRef(false)
+  const lastFocusKey = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (focusKey !== lastFocusKey.current) {
+      moving.current = focusKey !== null
+      lastFocusKey.current = focusKey
+    }
+  }, [focusKey])
+
+  useFrame((_, delta) => {
+    if (!moving.current || !target) return
+    const targetVector = new Vector3(...target)
+    const cameraDestination = new Vector3(target[0] + 8.5, target[1] + 7, target[2] + 10)
+    const ease = 1 - Math.exp(-delta * 2.2)
+    camera.position.lerp(cameraDestination, ease)
+    if (controlsRef.current) {
+      controlsRef.current.target.lerp(targetVector, ease)
+      controlsRef.current.update()
+      if (camera.position.distanceTo(cameraDestination) < 0.035 && controlsRef.current.target.distanceTo(targetVector) < 0.035) {
+        moving.current = false
+      }
+    }
+  })
+
+  return null
+}
+
+function NavigationSceneContents({
+  graph,
+  route,
+  buildings,
+  rooms,
+  statuses,
+  floorLayouts,
+  activeStep,
+  isPlaying,
+  speed,
+  restartToken,
+  onStepChange,
+  onComplete,
+}: NavigationSceneProps) {
+  const controlsRef = useRef<OrbitControlsImpl>(null)
   const positions = useMemo(
     () => buildNodePositions(graph, buildings, rooms, floorLayouts),
     [buildings, floorLayouts, graph, rooms],
   )
   const routeNodes = route?.path_nodes ?? []
-  const routePoints = routeNodes.flatMap((id) => {
+  const graphNodesById = new Map(graph.nodes.map((node) => [node.id, node]))
+  const destinationNode = routeNodes.length > 0 ? graphNodesById.get(routeNodes[routeNodes.length - 1]) : undefined
+  const destinationRoom = destinationNode?.type === 'room'
+    ? rooms.find((room) => room.id === destinationNode.id)
+    : undefined
+  const destinationBuilding = destinationRoom
+    ? buildings.find((building) => building.source_building_ids.includes(destinationRoom.building_id))
+    : undefined
+  const destinationFloorNumber = destinationNode?.floor ?? destinationRoom?.floor
+  const destinationFloor = floorLayouts.find((floor) =>
+    floor.building_id === destinationBuilding?.id && floor.floor_number === destinationFloorNumber,
+  )
+  const destinationFloorRooms = destinationFloor
+    ? destinationFloor.room_ids.flatMap((id) => {
+      const room = rooms.find((item) => item.id === id)
+      return room ? [room] : []
+    })
+    : []
+  const destinationRoomIndex = destinationFloorRooms.findIndex((room) => room.id === destinationRoom?.id)
+  const destinationFloorDimensions = getFloorGridDimensions(destinationFloorRooms.length)
+  const [destinationRoomX, destinationRoomZ] = destinationRoomIndex >= 0
+    ? getFloorGridPosition(destinationRoomIndex, destinationFloorDimensions)
+    : [0, 0]
+  const buildingFloors = floorLayouts
+    .filter((floor) => floor.building_id === destinationBuilding?.id)
+    .sort((left, right) => left.floor_number - right.floor_number)
+  const destinationStackIndex = buildingFloors.findIndex((floor) => floor.floor_number === destinationFloorNumber)
+  const hasEnteredDestinationBuilding = Boolean(
+    destinationBuilding
+    && destinationRoom
+    && destinationFloor
+    && destinationRoomIndex >= 0
+    && routeNodes.slice(0, Math.min(activeStep + 1, routeNodes.length)).some((id) => {
+      const node = graphNodesById.get(id)
+      return node?.building_id != null && destinationBuilding.source_building_ids.includes(node.building_id)
+    }),
+  )
+  const indoorTarget: Point3 | null = hasEnteredDestinationBuilding && destinationBuilding
+    ? [
+      destinationBuilding.position[0] + destinationRoomX,
+      destinationBuilding.position[1] + destinationStackIndex * 1.5 + 0.16,
+      destinationBuilding.position[2] + destinationRoomZ,
+    ]
+    : null
+  const indoorFocusKey = indoorTarget && destinationRoom
+    ? `${routeNodes.join(':')}:${destinationRoom.id}`
+    : null
+  const routeEntries = routeNodes.flatMap((id, index) => {
     const point = positions.get(id)
-    return point ? [point] : []
+    const node = graphNodesById.get(id)
+    if (!point) return []
+    if (hasEnteredDestinationBuilding && destinationBuilding && node?.building_id != null
+      && destinationBuilding.source_building_ids.includes(node.building_id) && node.floor != null) {
+      const floorIndex = buildingFloors.findIndex((floor) => floor.floor_number === node.floor)
+      if (floorIndex >= 0) return [{ id, index, point: [point[0], destinationBuilding.position[1] + floorIndex * 1.5 + 0.14, point[2]] as Point3 }]
+    }
+    return [{ id, index, point }]
   })
+  const routePoints = routeEntries.map((entry) => entry.point)
+  const segmentDistances = routeEntries.slice(1).map((entry, index) => {
+    let distance = 0
+    for (let nodeIndex = routeEntries[index].index + 1; nodeIndex <= entry.index; nodeIndex += 1) {
+      const from = routeNodes[nodeIndex - 1]
+      const to = routeNodes[nodeIndex]
+      const edge = graph.edges.find((item) =>
+        (item.from === from && item.to === to) || (item.to === from && item.from === to),
+      )
+      distance += edge?.distance_m ?? 0
+    }
+    return distance
+  })
+  const routeStepIndices = routeEntries.map((entry) => entry.index)
   const activeBuildingIds = new Set(graph.nodes
     .filter((node) => routeNodes.includes(node.id) && node.building_id)
     .map((node) => node.building_id as string))
-  const start = routeNodes.length > 0 ? positions.get(routeNodes[0]) : undefined
-  const destination = routeNodes.length > 0 ? positions.get(routeNodes[routeNodes.length - 1]) : undefined
+  const start = routeEntries.find((entry) => entry.index === 0)?.point
+  const destination = routeEntries.find((entry) => entry.index === routeNodes.length - 1)?.point
   const nodeNames = new Map(graph.nodes.map((node) => [node.id, node.name]))
 
   return (
@@ -207,7 +385,8 @@ function NavigationSceneContents({ graph, route, buildings, rooms, floorLayouts 
       <hemisphereLight args={['#f4f7ff', '#8392aa', 2.4]} />
       <ambientLight intensity={0.7} />
       <directionalLight position={[-8, 18, 8]} intensity={1.8} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={70} maxPolarAngle={Math.PI / 2.05} />
+      <NavigationCamera target={indoorTarget} focusKey={indoorFocusKey} controlsRef={controlsRef} />
+      <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={70} maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
         <planeGeometry args={[200, 200]} />
         <meshStandardMaterial color="#0E1729" />
@@ -229,10 +408,57 @@ function NavigationSceneContents({ graph, route, buildings, rooms, floorLayouts 
       <mesh position={[0, 0.05, 8]}><boxGeometry args={[14, 0.025, 1.4]} /><meshBasicMaterial color="#33476B" /></mesh>
       <mesh position={[0, 0.05, 4]}><boxGeometry args={[1.4, 0.025, 1.3]} /><meshBasicMaterial color="#33476B" /></mesh>
       {buildings.map((building) => (
-        <NavigationBuilding key={building.id} building={building} dimmed={Boolean(route) && !activeBuildingIds.has(building.id)} />
+        building.id === destinationBuilding?.id && hasEnteredDestinationBuilding
+          ? null
+          : <NavigationBuilding key={building.id} building={building} dimmed={Boolean(route) && !activeBuildingIds.has(building.id)} />
       ))}
+      {hasEnteredDestinationBuilding && destinationBuilding && destinationFloor && (
+        <FloorStack3D
+          building={destinationBuilding}
+          floors={buildingFloors}
+          selectedFloor={destinationFloorNumber ?? null}
+          onSelectFloor={() => undefined}
+        />
+      )}
+      {indoorTarget && destinationBuilding && destinationRoom && (
+        <group position={destinationBuilding.position}>
+          <Line
+            points={[
+              [destinationRoomX - 0.68, destinationStackIndex * 1.5 + 0.31, destinationRoomZ - 0.48],
+              [destinationRoomX + 0.68, destinationStackIndex * 1.5 + 0.31, destinationRoomZ - 0.48],
+              [destinationRoomX + 0.68, destinationStackIndex * 1.5 + 0.31, destinationRoomZ + 0.48],
+              [destinationRoomX - 0.68, destinationStackIndex * 1.5 + 0.31, destinationRoomZ + 0.48],
+              [destinationRoomX - 0.68, destinationStackIndex * 1.5 + 0.31, destinationRoomZ - 0.48],
+            ]}
+            color="#45eaff"
+            lineWidth={2.5}
+          />
+          {statuses[destinationRoom.id] && (
+            <Html
+              position={[destinationRoomX, destinationStackIndex * 1.5 + 0.78, destinationRoomZ]}
+              center
+              distanceFactor={12}
+              style={{ pointerEvents: 'none' }}
+            >
+              <StatusBadge status={statuses[destinationRoom.id]} />
+            </Html>
+          )}
+        </group>
+      )}
       {route && routePoints.length > 1 && <RouteLine points={routePoints} />}
-      {routePoints.length > 1 && <RoutePulse points={routePoints} />}
+      {routePoints.length > 0 && (
+        <PersonMarker
+          key={routeNodes.join(':')}
+          points={routePoints}
+          segmentDistances={segmentDistances}
+          stepIndices={routeStepIndices}
+          isPlaying={isPlaying}
+          speed={speed}
+          restartToken={restartToken}
+          onStepChange={onStepChange}
+          onComplete={onComplete}
+        />
+      )}
       {start && <EndpointPin position={start} label={`START · ${nodeNames.get(routeNodes[0]) ?? ''}`} tone="#8ce5a0" />}
       {destination && <EndpointPin position={destination} label={`DESTINATION · ${nodeNames.get(routeNodes[routeNodes.length - 1]) ?? ''}`} tone="#45eaff" />}
     </>
