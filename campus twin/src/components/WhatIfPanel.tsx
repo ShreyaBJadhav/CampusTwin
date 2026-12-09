@@ -137,7 +137,7 @@ export function WhatIfPanel({
   }, [result?.id])
 
   useEffect(() => {
-    if (running || availableTargets.length === 0) return
+    if (running || availableTargets.length === 0 || !selection.targetId) return
     if (!availableTargets.some((target) => target.id === selection.targetId)) {
       onSelectionChange({ mode: selection.mode, targetId: availableTargets[0].id })
     }
@@ -209,6 +209,7 @@ export function WhatIfPanel({
               onChange={(event) => onSelectionChange({ ...selection, targetId: event.target.value })}
               disabled={running || availableTargets.length === 0}
             >
+              <option value="" disabled>{availableTargets.length === 0 ? 'No targets available' : 'Choose a target'}</option>
               {selection.mode === 'building'
                 ? availableTargets.map((target) => (
                   <option key={target.id} value={target.id}>{target.label} ({target.classCount} classes)</option>
@@ -237,7 +238,7 @@ export function WhatIfPanel({
         )}
       </section>
 
-      {error && <div className="simulation-error" role="alert">This simulation couldn't be completed with the current target. Choose another target or try again.</div>}
+      {error && <div className="simulation-error" role="alert">{error}</div>}
 
       <div className="simulation-results-scroll" aria-label="Simulation results">
         {running ? (

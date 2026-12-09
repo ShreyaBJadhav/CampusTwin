@@ -78,3 +78,29 @@ export interface FloorLayout {
   floor_number: number
   room_ids: string[]
 }
+
+export interface NavigationNode {
+  id: string
+  type: 'gate' | 'junction' | 'entrance' | 'stairs' | 'lift' | 'room'
+  building_id: string | null
+  floor: number | null
+  name: string
+}
+
+export interface NavigationGraph {
+  nodes: NavigationNode[]
+  edges: Array<{
+    from: string
+    to: string
+    distance_m: number
+    kind: 'path' | 'stairs' | 'lift'
+  }>
+}
+
+export interface NavigationRoute {
+  path_nodes: string[]
+  distance_m: number | null
+  duration_min: number | null
+  steps: string[]
+  message?: string | null
+}

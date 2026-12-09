@@ -1,6 +1,6 @@
 import { KNOWN_BUILDING_IDS } from '../constants/campus'
 import { UTILIZATION_THRESHOLDS } from '../constants/status'
-import type { CampusBuilding, DashboardSummary, FloorLayout, Room, RoomStatus, RoomUtilization, ScheduleEntry, WhatIfResult } from '../types/campus'
+import type { CampusBuilding, DashboardSummary, FloorLayout, NavigationGraph, NavigationRoute, Room, RoomStatus, RoomUtilization, ScheduleEntry, WhatIfResult } from '../types/campus'
 import { CAMPUS_BUILDINGS } from '../constants/campus'
 
 export const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK === 'true'
@@ -303,4 +303,33 @@ export async function runWhatIf(input: {
   }
 
   return { affected_count: affectedClasses.length, unavailable_room_ids, reallocated, failed }
+}
+
+export async function getNavigationGraph(): Promise<NavigationGraph> {
+  try {
+    return await request<NavigationGraph>('/navigation/graph')
+  } catch (cause) {
+    if (cause instanceof TypeError) {
+      throw new Error('Unable to connect to the navigation service. Check the backend and try again.')
+    }
+    throw new Error(`Could not load the campus navigation graph: ${cause instanceof Error ? cause.message : 'Please try again.'}`)
+  }
+}
+
+export async function getNavigationRoute(input: {
+  from_id: string
+  to_id: string
+  avoid_stairs: boolean
+}): Promise<NavigationRoute> {
+  try {
+    return await request<NavigationRoute>('/navigation/route', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    })
+  } catch (cause) {
+    if (cause instanceof TypeError) {
+      throw new Error('Unable to connect to the navigation service. Check the backend and try again.')
+    }
+    throw new Error(`Could not calculate the route: ${cause instanceof Error ? cause.message : 'Please try again.'}`)
+  }
 }
