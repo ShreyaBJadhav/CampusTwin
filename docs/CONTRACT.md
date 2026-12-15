@@ -274,41 +274,110 @@ get_dashboard_summary(rooms)
 
 ```python
 {
-    "total_rooms": 15,
+    "total_rooms": 105,
     "total_buildings": 6,
     "status_counts": {
-        "low": 6,
-        "normal": 5,
-        "high": 1,
-        "overloaded": 3,
+        "low": 27,
+        "normal": 31,
+        "high": 39,
+        "overloaded": 8,
     },
     "overloaded_rooms": [
         {
-            "id": "classroom-103",
+            "id": "acad-east-cr-102",
+            "building_id": "academic-east",
+            "type": "classroom",
+            "floor": 1,
+            "name": "Classroom 102",
+            "capacity": 35,
+            "occupancy": 36,
+            "percentage": 102.85714285714286,
+            "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
+        },
+        {
+            "id": "acad-east-lab-302",
+            "building_id": "academic-east",
+            "type": "lab",
+            "floor": 3,
+            "name": "Chemistry Lab 302",
+            "capacity": 30,
+            "occupancy": 31,
+            "percentage": 103.33333333333333,
+            "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
+        },
+        {
+            "id": "acad-west-cr-104",
             "building_id": "academic-west",
             "type": "classroom",
-            "capacity": 40,
-            "occupancy": 38,
-            "percentage": 95.0,
+            "floor": 1,
+            "name": "Classroom 104",
+            "capacity": 53,
+            "occupancy": 54,
+            "percentage": 101.88679245283019,
             "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
         },
         {
-            "id": "library-quiet",
-            "building_id": "library-building",
-            "type": "library",
+            "id": "acad-west-cr-204",
+            "building_id": "academic-west",
+            "type": "classroom",
+            "floor": 2,
+            "name": "Classroom 204",
+            "capacity": 58,
+            "occupancy": 59,
+            "percentage": 101.72413793103448,
+            "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
+        },
+        {
+            "id": "acad-west-cr-303",
+            "building_id": "academic-west",
+            "type": "classroom",
+            "floor": 3,
+            "name": "Classroom 303",
+            "capacity": 50,
+            "occupancy": 51,
+            "percentage": 102.0,
+            "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
+        },
+        {
+            "id": "sci-west-lab-301",
+            "building_id": "science-west",
+            "type": "lab",
+            "floor": 3,
+            "name": "Physics Lab 301",
             "capacity": 30,
-            "occupancy": 28,
-            "percentage": 93.33333333333333,
+            "occupancy": 31,
+            "percentage": 103.33333333333333,
             "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
         },
         {
-            "id": "admin-meeting",
-            "building_id": "administration",
-            "type": "admin",
-            "capacity": 16,
-            "occupancy": 15,
-            "percentage": 93.75,
+            "id": "lab-block-cr-302",
+            "building_id": "laboratory-block",
+            "type": "classroom",
+            "floor": 3,
+            "name": "Classroom 302",
+            "capacity": 47,
+            "occupancy": 48,
+            "percentage": 102.12765957446808,
             "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
+        },
+        {
+            "id": "lab-block-lab-302",
+            "building_id": "laboratory-block",
+            "type": "lab",
+            "floor": 3,
+            "name": "Engineering Lab 302",
+            "capacity": 30,
+            "occupancy": 31,
+            "percentage": 103.33333333333333,
+            "status": "overloaded",
+            "warning": "occupancy exceeds capacity"
         },
     ],
     "skipped_rooms": [],
@@ -405,7 +474,7 @@ Running API response:
 Running API response:
 
 ```json
-{"total_rooms":105,"total_buildings":6,"status_counts":{"low":24,"normal":40,"high":33,"overloaded":8},"overloaded_rooms":[{"id":"acad-east-cr-201","building_id":"academic-east","type":"classroom","floor":2,"name":"Classroom 201","capacity":31,"occupancy":32,"percentage":103.2258064516129,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-east-cr-204","building_id":"academic-east","type":"classroom","floor":2,"name":"Classroom 204","capacity":52,"occupancy":53,"percentage":101.92307692307692,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-east-cr-303","building_id":"academic-east","type":"classroom","floor":3,"name":"Classroom 303","capacity":35,"occupancy":36,"percentage":102.85714214285714,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-east-lab-102","building_id":"academic-east","type":"lab","floor":1,"name":"Chemistry Lab 102","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-west-cr-204","building_id":"academic-west","type":"classroom","floor":2,"name":"Classroom 204","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-west-lab-201","building_id":"academic-west","type":"lab","floor":2,"name":"Physics Lab 201","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"lab-block-cr-201","building_id":"laboratory-block","type":"classroom","floor":2,"name":"Classroom 201","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"lib-study-103","building_id":"library-building","type":"library","floor":1,"name":"Study Room 103","capacity":73,"occupancy":74,"percentage":101.36986301369863,"status":"overloaded","warning":"occupancy exceeds capacity"}],"skipped_rooms":[]}
+{"total_rooms":105,"total_buildings":6,"status_counts":{"low":27,"normal":31,"high":39,"overloaded":8},"overloaded_rooms":[{"id":"acad-east-cr-102","building_id":"academic-east","type":"classroom","floor":1,"name":"Classroom 102","capacity":35,"occupancy":36,"percentage":102.85714285714286,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-east-lab-302","building_id":"academic-east","type":"lab","floor":3,"name":"Chemistry Lab 302","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-west-cr-104","building_id":"academic-west","type":"classroom","floor":1,"name":"Classroom 104","capacity":53,"occupancy":54,"percentage":101.88679245283019,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-west-cr-204","building_id":"academic-west","type":"classroom","floor":2,"name":"Classroom 204","capacity":58,"occupancy":59,"percentage":101.72413793103448,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"acad-west-cr-303","building_id":"academic-west","type":"classroom","floor":3,"name":"Classroom 303","capacity":50,"occupancy":51,"percentage":102.0,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"lab-block-cr-302","building_id":"laboratory-block","type":"classroom","floor":3,"name":"Classroom 302","capacity":47,"occupancy":48,"percentage":102.12765957446808,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"lab-block-lab-302","building_id":"laboratory-block","type":"lab","floor":3,"name":"Engineering Lab 302","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"},{"id":"sci-west-lab-301","building_id":"science-west","type":"lab","floor":3,"name":"Physics Lab 301","capacity":30,"occupancy":31,"percentage":103.33333333333333,"status":"overloaded","warning":"occupancy exceeds capacity"}],"skipped_rooms":[]}
 ```
 
 - **`400` if a `ValueError` or `TypeError` escapes the data source/API call:**
@@ -436,7 +505,13 @@ TestClient request:
 Running API response:
 
 ```json
-{"affected_count":40,"unavailable_room_ids":["acad-east-cr-101","acad-east-cr-102","acad-east-cr-103","acad-east-cr-104","acad-east-cr-201","acad-east-cr-202","acad-east-cr-203","acad-east-cr-204","acad-east-cr-301","acad-east-cr-302","acad-east-cr-303","acad-east-cr-304","acad-east-cr-401","acad-east-cr-402","acad-east-cr-403","acad-east-cr-404","acad-east-lab-101","acad-east-lab-102","acad-east-lab-201","acad-east-lab-202","acad-east-lab-301","acad-east-lab-302","acad-east-lab-401","acad-east-lab-402","acad-east-sem-101","acad-east-sem-201","acad-east-sem-301","acad-east-sem-401"],"reallocated":[{"class_id":"class-001","new_room_id":"lab-block-cr-201"},{"class_id":"class-002","new_room_id":"lab-block-cr-301"},{"class_id":"class-003","new_room_id":"lab-block-cr-101"},{"class_id":"class-004","new_room_id":"acad-west-cr-103"},{"class_id":"class-005","new_room_id":"lab-block-cr-302"},{"class_id":"class-006","new_room_id":"sci-west-cr-202"},{"class_id":"class-007","new_room_id":"lab-block-cr-303"},{"class_id":"class-008","new_room_id":"sci-west-cr-104"},{"class_id":"class-009","new_room_id":"sci-west-cr-302"},{"class_id":"class-010","new_room_id":"sci-west-cr-203"},{"class_id":"class-011","new_room_id":"sci-west-cr-303"},{"class_id":"class-012","new_room_id":"acad-west-cr-202"},{"class_id":"class-013","new_room_id":"acad-west-cr-304"},{"class_id":"class-014","new_room_id":"acad-west-cr-302"},{"class_id":"class-016","new_room_id":"acad-west-cr-104"},{"class_id":"class-017","new_room_id":"acad-west-cr-201"},{"class_id":"class-018","new_room_id":"lab-block-cr-203"},{"class_id":"class-019","new_room_id":"lab-block-cr-102"},{"class_id":"class-020","new_room_id":"acad-west-cr-101"},{"class_id":"class-022","new_room_id":"acad-west-cr-301"},{"class_id":"class-023","new_room_id":"sci-west-cr-103"},{"class_id":"class-024","new_room_id":"sci-west-cr-301"},{"class_id":"class-025","new_room_id":"acad-west-cr-303"},{"class_id":"class-026","new_room_id":"sci-west-cr-201"},{"class_id":"class-027","new_room_id":"lab-block-cr-103"},{"class_id":"class-028","new_room_id":"acad-west-cr-102"},{"class_id":"class-029","new_room_id":"sci-west-cr-101"},{"class_id":"class-030","new_room_id":"sci-west-cr-304"},{"class_id":"class-031","new_room_id":"sci-west-cr-204"},{"class_id":"class-032","new_room_id":"acad-west-cr-203"},{"class_id":"class-033","new_room_id":"sci-west-cr-102"},{"class_id":"class-035","new_room_id":"acad-west-cr-204"},{"class_id":"class-036","new_room_id":"lab-block-cr-202"},{"class_id":"seminar-001","new_room_id":"sci-west-sem-301"},{"class_id":"seminar-002","new_room_id":"acad-west-sem-301"},{"class_id":"seminar-003","new_room_id":"acad-west-sem-201"}],"failed":[{"class_id":"class-015","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"class-021","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"class-034","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"class-037","reason":"no suitable room","detail":"all fitting rooms taken"}],"impact":{"students_affected":1608,"students_reallocated":1476,"students_unplaced":132,"reallocation_rate":0.917910447761194}}
+{"affected_count":40,"reallocated":[{"class_id":"class-003","new_room_id":"acad-west-cr-201"},{"class_id":"class-004","new_room_id":"acad-west-cr-102"}],"failed":[{"class_id":"class-001","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"class-002","reason":"no suitable room","detail":"all fitting rooms taken"}],"impact":{"students_affected":1621,"students_reallocated":1507,"students_unplaced":114,"reallocation_rate":0.9296730413325108}}
+```
+
+Lab-building outage example:
+
+```json
+{"affected_count":20,"unavailable_room_ids":["lab-block-cr-101","lab-block-cr-102","lab-block-cr-103","lab-block-cr-201","lab-block-cr-202","lab-block-cr-203","lab-block-cr-301","lab-block-cr-302","lab-block-cr-303","lab-block-lab-101","lab-block-lab-102","lab-block-lab-201","lab-block-lab-202","lab-block-lab-301","lab-block-lab-302"],"reallocated":[{"class_id":"lab-001","new_room_id":"acad-east-lab-301"},{"class_id":"lab-002","new_room_id":"acad-east-lab-401"},{"class_id":"lab-003","new_room_id":"acad-east-lab-402"},{"class_id":"lab-004","new_room_id":"acad-west-lab-101"},{"class_id":"lab-005","new_room_id":"acad-west-lab-102"},{"class_id":"lab-006","new_room_id":"acad-west-lab-201"},{"class_id":"lab-007","new_room_id":"acad-west-lab-202"},{"class_id":"lab-008","new_room_id":"acad-west-lab-301"},{"class_id":"lab-009","new_room_id":"acad-west-lab-302"},{"class_id":"lab-010","new_room_id":"sci-west-lab-101"},{"class_id":"lab-011","new_room_id":"sci-west-lab-102"},{"class_id":"lab-012","new_room_id":"sci-west-lab-201"},{"class_id":"lab-013","new_room_id":"sci-west-lab-202"},{"class_id":"lab-014","new_room_id":"sci-west-lab-302"},{"class_id":"lab-015","new_room_id":"acad-east-lab-302"},{"class_id":"lab-016","new_room_id":"sci-west-lab-301"}],"failed":[{"class_id":"lab-017","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"lab-018","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"lab-019","reason":"no suitable room","detail":"all fitting rooms taken"},{"class_id":"lab-020","reason":"no suitable room","detail":"all fitting rooms taken"}],"impact":{"students_affected":600,"students_reallocated":480,"students_unplaced":120,"reallocation_rate":0.8}}
 ```
 
 - **`404` unknown room or building ID (building example):**
@@ -492,6 +567,59 @@ null
 
 ```json
 {"detail":"required_capacity: Field required"}
+```
+
+### `GET /navigation/graph`
+
+- **Request:** no path parameters, query parameters, or body.
+- **Success (`200`):** the generated graph contains `nodes` with `id`, `type`,
+  nullable `building_id`, nullable `floor`, and `name`; and `edges` with
+  `from`, `to`, `distance_m`, and `kind`. Edges are bidirectional. The graph
+  includes the main gate, central quad, six building entrances, floor
+  corridors, stairs, lifts, and every room in `Role-B/data/mock_rooms.json`.
+- **Example response excerpt** (the running graph contains 167 nodes and 178
+  edges):
+
+```json
+{"nodes":[{"id":"main-gate","type":"gate","building_id":null,"floor":null,"name":"Main Gate"},{"id":"central-quad","type":"junction","building_id":null,"floor":null,"name":"Central Quad"}],"edges":[{"from":"main-gate","to":"central-quad","distance_m":45.0,"kind":"path"}]}
+```
+
+### `POST /navigation/route`
+
+- **Request body:** JSON object with:
+  - `from_id` (`str`, required): starting graph node ID.
+  - `to_id` (`str`, required): destination graph node ID.
+  - `avoid_stairs` (`bool`, optional; defaults to `false`).
+- Dijkstra uses edge `distance_m` and treats edges as bidirectional.
+  `avoid_stairs: true` excludes edges of kind `stairs`. Duration is estimated
+  as walking distance at 1.3 m/s plus 15 seconds per floor change.
+- **Success (`200`):** `path_nodes` (ordered node IDs), `distance_m`,
+  `duration_min`, and `steps` (plain sentences naming each node and its floor).
+  An unreachable destination returns empty `path_nodes` and `steps`, null
+  distance and duration, and a `message` explaining that no route exists.
+
+TestClient request from the main gate to Academic East's floor-3 seminar hall:
+
+```json
+{"from_id":"main-gate","to_id":"acad-east-sem-301"}
+```
+
+Running API response:
+
+```json
+{"path_nodes":["main-gate","central-quad","academic-east-entrance","academic-east-floor-1-corridor","academic-east-floor-1-lift","academic-east-floor-2-lift","academic-east-floor-3-lift","academic-east-floor-3-corridor","acad-east-sem-301"],"distance_m":95.0,"duration_min":1.72,"steps":["Start at Main Gate at campus level.","Proceed to Central Quad at campus level.","Proceed to Academic East Entrance on floor 1.","Proceed to Academic East Floor 1 Corridor on floor 1.","Proceed to Academic East Lift - Floor 1 on floor 1.","Proceed to Academic East Lift - Floor 2 on floor 2.","Proceed to Academic East Lift - Floor 3 on floor 3.","Proceed to Academic East Floor 3 Corridor on floor 3.","Proceed to Seminar Hall 3B on floor 3."]}
+```
+
+- **`404` unknown node ID:**
+
+```json
+{"detail":"node ID 'missing-node' was not found"}
+```
+
+- **`400` invalid request body (invalid `avoid_stairs` type):**
+
+```json
+{"detail":"avoid_stairs: Input should be a valid boolean"}
 ```
 
 ### HTTP error mapping

@@ -27,6 +27,10 @@ function getRunRate(run: SimulationRun, schedule: ScheduleEntry[]): number {
   return studentsAffected === 0 ? 1 : studentsReallocated / studentsAffected
 }
 
+function formatClassCount(classCount: number): string {
+  return `${classCount} ${classCount === 1 ? 'class' : 'classes'}`
+}
+
 export function WhatIfPanel({
   rooms,
   buildings,
@@ -212,7 +216,7 @@ export function WhatIfPanel({
               <option value="" disabled>{availableTargets.length === 0 ? 'No targets available' : 'Choose a target'}</option>
               {selection.mode === 'building'
                 ? availableTargets.map((target) => (
-                  <option key={target.id} value={target.id}>{target.label} ({target.classCount} classes)</option>
+                  <option key={target.id} value={target.id}>{target.label} ({formatClassCount(target.classCount)})</option>
                 ))
                 : [...roomGroups.entries()]
                   .sort((left, right) => left[0].localeCompare(right[0]))
@@ -221,7 +225,7 @@ export function WhatIfPanel({
                       {[...targets]
                         .sort((left, right) => right.studentCount - left.studentCount || left.label.localeCompare(right.label))
                         .map((target) => (
-                          <option key={target.id} value={target.id}>{target.label} ({target.classCount} classes)</option>
+                          <option key={target.id} value={target.id}>{target.label} ({formatClassCount(target.classCount)})</option>
                         ))}
                     </optgroup>
                   ))}

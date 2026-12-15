@@ -21,6 +21,8 @@ export function FloorStack3D({ building, floors, selectedFloor, onSelectFloor }:
             key={floor.floor_number}
             position={[0, y, 0]}
             onClick={(event) => {
+              if (event.delta > 5) return
+              if (event.intersections.some(({ object }) => object.userData.navigationRoomTarget)) return
               event.stopPropagation()
               onSelectFloor(floor.floor_number)
             }}

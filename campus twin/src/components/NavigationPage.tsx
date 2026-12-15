@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownUp, ChevronDown, ChevronUp, MapPin, Pause, Play, RotateCcw, Search } from 'lucide-react'
-import { getBuildings, getFloorLayouts, getNavigationGraph, getNavigationRoute, getRooms, getUtilization } from '../api/campusApi'
-import type { CampusBuilding, FloorLayout, NavigationGraph, NavigationNode, NavigationRoute, Room, RoomStatus } from '../types/campus'
+import { getBuildings, getFloorLayouts, getNavigationGraph, getNavigationRoute, getRooms, getSchedule, getUtilization } from '../api/campusApi'
+import type { CampusBuilding, FloorLayout, NavigationGraph, NavigationNode, NavigationRoute, Room, RoomStatus, ScheduleEntry } from '../types/campus'
 import { NavigationScene } from './NavigationScene'
 import { RoutePageFrame } from './RoutePageFrame'
 import { StatusBadge } from './StatusBadge'
@@ -10,6 +10,9 @@ interface LocationChoice {
   id: string
   label: string
   searchText: string
+  buildingName?: string
+  studentCount?: number
+  classCount?: number
 }
 
 interface CameraInsets {
@@ -21,12 +24,13 @@ interface CameraInsets {
 
 const EMPTY_CAMERA_INSETS: CameraInsets = { left: 0, right: 0, top: 0, bottom: 0 }
 
-function LocationAutocomplete({ label, placeholder, choices, selectedId, onSelect }: {
+function LocationAutocomplete({ label, placeholder, choices, selectedId, onSelect, groupByBuilding = false }: {
   label: string
   placeholder: string
   choices: LocationChoice[]
   selectedId: string
   onSelect: (id: string) => void
+  groupByBuilding?: boolean
 }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -39,6 +43,32 @@ function LocationAutocomplete({ label, placeholder, choices, selectedId, onSelec
   const matches = choices.filter((choice) =>
     `${choice.label} ${choice.searchText}`.toLowerCase().includes(query.trim().toLowerCase()),
   ).slice(0, 8)
+  const groupedMatches = useMemo(() => {
+    const groups = new Map<string, LocationChoice[]>()
+    for (const choice of matches) {
+      const group = choice.buildingName ?? 'Other'
+      groups.set(group, [...(groups.get(group) ?? []), choice])
+    }
+    return [...groups].map(([name, groupChoices]) => ({ name, choices: groupChoices }))
+  }, [matches])
+
+  const renderChoice = (choice: LocationChoice) => (
+    <button
+      key={choice.id}
+      type="button"
+      role="option"
+      aria-selected={choice.id === selectedId}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => {
+        onSelect(choice.id)
+        setQuery(choice.label)
+        setOpen(false)
+      }}
+    >
+      <span>{choice.classCount != null ? `${choice.label} (${choice.classCount} classes)` : choice.label}</span>
+      <small>{choice.studentCount != null ? `${choice.studentCount.toLocaleString()} students` : choice.id}</small>
+    </button>
+  )
 
   return (
     <label className="navigation-field">
@@ -62,23 +92,14 @@ function LocationAutocomplete({ label, placeholder, choices, selectedId, onSelec
         />
         {open && matches.length > 0 && (
           <div className="navigation-suggestions" role="listbox" aria-label={`${label} suggestions`}>
-            {matches.map((choice) => (
-              <button
-                key={choice.id}
-                type="button"
-                role="option"
-                aria-selected={choice.id === selectedId}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  onSelect(choice.id)
-                  setQuery(choice.label)
-                  setOpen(false)
-                }}
-              >
-                <span>{choice.label}</span>
-                <small>{choice.id}</small>
-              </button>
-            ))}
+            {groupByBuilding
+              ? groupedMatches.map((group) => (
+                <div key={group.name} role="group" aria-label={group.name} className="navigation-suggestion-group">
+                  <strong>{group.name}</strong>
+                  {group.choices.map(renderChoice)}
+                </div>
+              ))
+              : matches.map(renderChoice)}
           </div>
         )}
       </div>
@@ -109,6 +130,110 @@ function makeChoices(nodes: NavigationNode[], buildings: CampusBuilding[], inclu
   return createChoices(nodes, buildings, includeAllNodes)
 }
 
+function getScheduledTargets(
+  nodes: NavigationNode[],
+  rooms: Room[],
+  buildings: CampusBuilding[],
+  schedule: ScheduleEntry[],
+): { choices: LocationChoice[]; quickPicks: Array<{ id: string; label: string; kind: 'classroom' | 'building' | 'lab' }> } {
+  const roomsById = new Map(rooms.map((room) => [room.id, room]))
+  const roomNodes = new Map(nodes.filter((node) => node.type === 'room').map((node) => [node.id, node]))
+  const entranceNodes = nodes.filter((node) => node.type === 'entrance')
+  const totalsByRoom = new Map<string, { studentCount: number; classCount: number }>()
+
+  for (const entry of schedule) {
+    const total = totalsByRoom.get(entry.room_id) ?? { studentCount: 0, classCount: 0 }
+    total.studentCount += entry.student_count
+    total.classCount += 1
+    totalsByRoom.set(entry.room_id, total)
+  }
+
+  const scheduledRooms = [...totalsByRoom].flatMap(([roomId, totals]) => {
+    const room = roomsById.get(roomId)
+    if (!room) return []
+    const building = buildings.find((item) => item.source_building_ids.includes(room.building_id))
+    return [{
+      room,
+      buildingName: building?.name ?? room.building_id,
+      studentCount: totals.studentCount,
+      classCount: totals.classCount,
+      roomType: room.type,
+      buildingId: room.building_id,
+    }]
+  })
+  const roomChoices = scheduledRooms.flatMap((scheduledRoom) => {
+    const roomNode = roomNodes.get(scheduledRoom.room.id)
+    if (!roomNode) return []
+    return [{
+      id: roomNode.id,
+      label: scheduledRoom.room.name?.trim() || roomNode.name,
+      searchText: `${roomNode.name} ${scheduledRoom.room.id} ${scheduledRoom.buildingName}`,
+      buildingName: scheduledRoom.buildingName,
+      studentCount: scheduledRoom.studentCount,
+      classCount: scheduledRoom.classCount,
+      roomType: scheduledRoom.roomType,
+      buildingId: scheduledRoom.buildingId,
+    }]
+  })
+
+  const buildingChoices = buildings.flatMap((building) => {
+    const buildingRooms = scheduledRooms.filter((choice) => building.source_building_ids.includes(choice.buildingId))
+    if (buildingRooms.length === 0) return []
+    const entrance = entranceNodes.find((node) =>
+      node.building_id != null && building.source_building_ids.includes(node.building_id),
+    )
+    if (!entrance) return []
+    return [{
+      id: entrance.id,
+      label: building.name,
+      searchText: `${building.name} ${entrance.name} ${entrance.id}`,
+      buildingName: building.name,
+      studentCount: buildingRooms.reduce((total, choice) => total + choice.studentCount, 0),
+      classCount: buildingRooms.reduce((total, choice) => total + choice.classCount, 0),
+      roomType: null,
+      buildingId: building.source_building_ids[0] ?? '',
+    }]
+  })
+
+  const groupTotals = new Map<string, number>()
+  for (const choice of [...roomChoices, ...buildingChoices]) {
+    const buildingTotal = scheduledRooms
+      .filter((room) => room.buildingName === choice.buildingName)
+      .reduce((total, room) => total + room.studentCount, 0)
+    groupTotals.set(choice.buildingName, buildingTotal)
+  }
+  const choices = [...roomChoices, ...buildingChoices]
+    .sort((left, right) =>
+      (groupTotals.get(right.buildingName) ?? 0) - (groupTotals.get(left.buildingName) ?? 0)
+      || right.studentCount - left.studentCount
+      || left.label.localeCompare(right.label),
+    )
+    .map(({ id, label, searchText, buildingName, studentCount, classCount }) => ({
+      id,
+      label,
+      searchText,
+      buildingName,
+      studentCount,
+      classCount,
+    }))
+
+  const classroom = roomChoices
+    .filter((choice) => choice.roomType === 'classroom')
+    .sort((left, right) => right.studentCount - left.studentCount || left.label.localeCompare(right.label))[0]
+  const buildingPick = buildingChoices
+    .sort((left, right) => right.studentCount - left.studentCount || left.label.localeCompare(right.label))[0]
+  const lab = roomChoices
+    .filter((choice) => choice.roomType === 'lab')
+    .sort((left, right) => right.studentCount - left.studentCount || left.label.localeCompare(right.label))[0]
+  const quickPicks = [
+    classroom ? { id: classroom.id, label: classroom.label, kind: 'classroom' as const } : null,
+    buildingPick ? { id: buildingPick.id, label: buildingPick.label, kind: 'building' as const } : null,
+    lab ? { id: lab.id, label: lab.label, kind: 'lab' as const } : null,
+  ].filter((pick): pick is { id: string; label: string; kind: 'classroom' | 'building' | 'lab' } => pick !== null)
+
+  return { choices, quickPicks }
+}
+
 export function NavigationPage() {
   const workspaceRef = useRef<HTMLElement>(null)
   const searchCardRef = useRef<HTMLElement>(null)
@@ -117,6 +242,7 @@ export function NavigationPage() {
   const [graph, setGraph] = useState<NavigationGraph | null>(null)
   const [buildings, setBuildings] = useState<CampusBuilding[]>([])
   const [rooms, setRooms] = useState<Room[]>([])
+  const [schedule, setSchedule] = useState<ScheduleEntry[]>([])
   const [roomStatuses, setRoomStatuses] = useState<Record<string, RoomStatus>>({})
   const [floorLayouts, setFloorLayouts] = useState<FloorLayout[]>([])
   const [fromId, setFromId] = useState('')
@@ -133,15 +259,23 @@ export function NavigationPage() {
   const [cameraInsets, setCameraInsets] = useState<CameraInsets>(EMPTY_CAMERA_INSETS)
   const [activeStep, setActiveStep] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [requestingRoute, setRequestingRoute] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [routeError, setRouteError] = useState<string | null>(null)
+  const currentPositionNodeRef = useRef<string | null>(null)
 
   useEffect(() => {
     let active = true
     async function load() {
+      setLoading(true)
+      setLoadError(null)
       try {
-        const [loadedGraph, loadedRooms] = await Promise.all([getNavigationGraph(), getRooms()])
+        const [loadedGraph, loadedRooms, loadedSchedule] = await Promise.all([
+          getNavigationGraph(),
+          getRooms(),
+          getSchedule(),
+        ])
         const [loadedBuildings, loadedUtilizations] = await Promise.all([
           getBuildings(loadedRooms),
           Promise.all(loadedRooms.map(async (room) => [room.id, await getUtilization(room.id)] as const)),
@@ -150,10 +284,13 @@ export function NavigationPage() {
         if (!active) return
         setGraph(loadedGraph)
         setRooms(loadedRooms)
+        setSchedule(loadedSchedule)
         setRoomStatuses(Object.fromEntries(loadedUtilizations.map(([id, utilization]) => [id, utilization.status])))
         setBuildings(loadedBuildings)
         setFloorLayouts(loadedFloorLayouts)
         setFromId(loadedGraph.nodes.find((node) => node.type === 'gate')?.id ?? '')
+        setToId('')
+        setRoute(null)
       } catch (cause) {
         if (active) setLoadError(cause instanceof Error ? cause.message : 'Unable to load campus navigation.')
       } finally {
@@ -162,7 +299,7 @@ export function NavigationPage() {
     }
     void load()
     return () => { active = false }
-  }, [])
+  }, [loadAttempt])
 
   useLayoutEffect(() => {
     const workspace = workspaceRef.current
@@ -211,15 +348,71 @@ export function NavigationPage() {
     () => makeChoices(graph?.nodes ?? [], buildings, true),
     [buildings, graph],
   )
-  const destinationChoices = useMemo(
-    () => makeChoices(graph?.nodes ?? [], buildings, false),
-    [buildings, graph],
+  const scheduledTargets = useMemo(
+    () => graph
+      ? getScheduledTargets(graph.nodes, rooms, buildings, schedule)
+      : { choices: [], quickPicks: [] },
+    [buildings, graph, rooms, schedule],
   )
+  const destinationChoices = scheduledTargets.choices
+  const quickPicks = scheduledTargets.quickPicks
+
+  const clearWalkedRoute = () => {
+    setRoute(null)
+    setIsPlaying(false)
+    setPlaybackComplete(false)
+    setActiveStep(0)
+    setSearchCollapsed(false)
+    setRouteError(null)
+    currentPositionNodeRef.current = null
+  }
+
+  const retryLoad = () => {
+    setLoadError(null)
+    setLoading(true)
+    setToId('')
+    clearWalkedRoute()
+    setLoadAttempt((attempt) => attempt + 1)
+  }
+
+  const selectOrigin = (nodeId: string) => {
+    setFromId(nodeId)
+    setRouteError(null)
+  }
+
+  const selectDestination = (nodeId: string) => {
+    setToId(nodeId)
+    setRouteError(null)
+  }
+
+  const handleSelectBuilding = (buildingId: string) => {
+    const building = buildings.find((item) => item.id === buildingId)
+    if (!building || !graph) return
+    const buildingNodes = graph.nodes.filter((node) =>
+      node.building_id != null && building.source_building_ids.includes(node.building_id),
+    )
+    const destinationNode = buildingNodes.find((node) => node.type === 'entrance')
+      ?? buildingNodes.find((node) => node.type === 'room')
+      ?? buildingNodes[0]
+    if (destinationNode) selectDestination(destinationNode.id)
+  }
+
+  const handleCurrentPositionChange = useCallback((nodeId: string) => {
+    currentPositionNodeRef.current = nodeId
+  }, [])
+
+  const useCurrentPosition = () => {
+    const nodeId = currentPositionNodeRef.current
+    if (!nodeId) return
+    clearWalkedRoute()
+    setFromId(nodeId)
+  }
 
   const calculateRoute = async () => {
     if (!fromId || !toId) return
     setRequestingRoute(true)
     setRoute(null)
+    currentPositionNodeRef.current = null
     setSearchCollapsed(false)
     setIsPlaying(false)
     setPlaybackComplete(false)
@@ -227,6 +420,7 @@ export function NavigationPage() {
     try {
       const result = await getNavigationRoute({ from_id: fromId, to_id: toId, avoid_stairs: avoidStairs })
       setRoute(result)
+      currentPositionNodeRef.current = result.path_nodes[0] ?? null
       setActiveStep(0)
       setPlaybackComplete(false)
       setRestartToken((token) => token + 1)
@@ -262,6 +456,9 @@ export function NavigationPage() {
               rooms={rooms}
               statuses={roomStatuses}
               floorLayouts={floorLayouts}
+              onSelectBuilding={handleSelectBuilding}
+              onSelectDestination={selectDestination}
+              onCurrentPositionChange={handleCurrentPositionChange}
               activeStep={activeStep}
               cameraInsets={cameraInsets}
               stepsOpen={stepsOpen}
@@ -277,11 +474,23 @@ export function NavigationPage() {
             />
           ) : (
             <div className="navigation-map-placeholder">
-              <div className="navigation-map-placeholder__mark"><MapPin size={22} /></div>
               {loading ? (
-                <><span className="loader" /><strong>Loading campus map and room status</strong></>
+                <div className="navigation-map-skeleton" role="status" aria-label="Loading campus map">
+                  <span className="navigation-skeleton-building navigation-skeleton-building--one" />
+                  <span className="navigation-skeleton-building navigation-skeleton-building--two" />
+                  <span className="navigation-skeleton-building navigation-skeleton-building--three" />
+                  <span className="navigation-skeleton-building navigation-skeleton-building--four" />
+                  <span className="navigation-skeleton-building navigation-skeleton-building--five" />
+                  <span className="navigation-skeleton-building navigation-skeleton-building--six" />
+                  <span className="navigation-map-skeleton__caption"><span className="loader" />Loading campus map and room status</span>
+                </div>
               ) : (
-                <><strong>We couldn&apos;t load campus navigation.</strong><span>{loadError}</span></>
+                <div className="navigation-map-load-error" role="alert">
+                  <div className="navigation-map-placeholder__mark"><MapPin size={22} /></div>
+                  <strong>We couldn&apos;t load campus navigation.</strong>
+                  <span>{loadError}</span>
+                  <button type="button" onClick={retryLoad}>Retry</button>
+                </div>
               )}
             </div>
           )}
@@ -289,11 +498,18 @@ export function NavigationPage() {
 
         <aside ref={searchCardRef} className="navigation-search-card" aria-label="Plan a route">
           {loading ? (
-            <div className="navigation-search-loading"><span className="loader" />Loading campus map and room status</div>
+            <div className="navigation-search-skeleton" role="status" aria-label="Loading route search">
+              <span className="navigation-search-skeleton__title" />
+              <span className="navigation-search-skeleton__field" />
+              <span className="navigation-search-skeleton__field" />
+              <span className="navigation-search-skeleton__button" />
+            </div>
           ) : loadError ? (
             <div className="navigation-card-error" role="alert">
               <strong>We couldn&apos;t load campus navigation.</strong>
-              <span>{loadError}</span>
+              <span>Check your connection and try loading the campus map again.</span>
+              <small>Details: {loadError}</small>
+              <button type="button" onClick={retryLoad}>Retry</button>
             </div>
           ) : graph && searchCollapsed && route?.path_nodes.length ? (
             <button className="navigation-search-pill" type="button" onClick={() => setSearchCollapsed(false)}>
@@ -310,11 +526,14 @@ export function NavigationPage() {
                   placeholder="Search starting point"
                   choices={originChoices}
                   selectedId={fromId}
-                  onSelect={setFromId}
+                  onSelect={selectOrigin}
                 />
                 <button className="navigation-direction-icon" type="button" onClick={() => {
-                  setFromId(toId)
-                  setToId(fromId)
+                  const previousFromId = fromId
+                  const previousToId = toId
+                  setFromId(previousToId)
+                  setToId(previousFromId)
+                  setRouteError(null)
                 }} aria-label="Swap start and destination" title="Swap start and destination">
                   <ArrowDownUp size={15} />
                 </button>
@@ -323,7 +542,8 @@ export function NavigationPage() {
                   placeholder="Search rooms or buildings"
                   choices={destinationChoices}
                   selectedId={toId}
-                  onSelect={setToId}
+                  onSelect={selectDestination}
+                  groupByBuilding
                 />
               </div>
               <div className="navigation-search-footer">
@@ -339,18 +559,49 @@ export function NavigationPage() {
               {routeError && (
                 <div className="navigation-card-error" role="alert">
                   <strong>We couldn&apos;t calculate that route.</strong>
-                  <span>Please check the selected locations and try again.</span>
+                  <span>Check the selected locations or your connection, then try again.</span>
                   <small>Details: {routeError}</small>
+                  <button type="button" onClick={() => void calculateRoute()} disabled={requestingRoute}>
+                    {requestingRoute ? 'Retrying...' : 'Retry'}
+                  </button>
                 </div>
               )}
             </>
+          )}
+          {graph && !loading && !loadError && (
+            <div className="navigation-quick-actions">
+              <div className="navigation-quick-picks" aria-label="Quick destinations">
+                {quickPicks.map((pick) => (
+                  <button
+                    key={`${pick.kind}-${pick.id}`}
+                    type="button"
+                    onClick={() => selectDestination(pick.id)}
+                    disabled={requestingRoute}
+                    aria-label={`Most scheduled ${pick.kind}: ${pick.label}`}
+                    title={`Most scheduled ${pick.kind}`}
+                  >
+                    {pick.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                className="navigation-current-position"
+                type="button"
+                onClick={useCurrentPosition}
+                disabled={!route?.path_nodes.length || requestingRoute || !currentPositionNodeRef.current}
+              >
+                <MapPin size={13} /> Use current position
+              </button>
+            </div>
           )}
         </aside>
 
         {route && route.path_nodes.length === 0 && (
           <div className="navigation-no-route-card" role="status">
-            <strong>No accessible route found</strong>
-            <span>Try another starting point or destination.</span>
+            <strong>No route found between {fromLabel} and {toLabel}.</strong>
+            <span>{avoidStairs
+              ? 'Try turning off Avoid stairs or choosing different locations.'
+              : 'Try choosing different starting or destination locations.'}</span>
           </div>
         )}
 

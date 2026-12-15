@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from app.utilization import calculate_utilization
+from app.simulate import run_what_if
 
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -86,3 +87,18 @@ def test_room_floors_and_academic_building_layout():
             assert sum(room["type"] == "classroom" for room in floor_rooms) == 4
             assert sum(room["type"] == "lab" for room in floor_rooms) == 2
             assert sum(room["type"] == "seminar_hall" for room in floor_rooms) == 1
+
+
+def test_lab_outage_keeps_most_lab_students_placeable():
+    rooms = load_fixture("mock_rooms.json")
+    schedule = load_fixture("mock_schedule.json")
+    result = run_what_if(
+        rooms,
+        schedule,
+        unavailable_building_id="laboratory-block",
+    )
+    affected = result["impact"]["students_affected"]
+    unplaced = result["impact"]["students_unplaced"]
+
+    assert affected == 600
+    assert 0.10 <= unplaced / affected <= 0.25

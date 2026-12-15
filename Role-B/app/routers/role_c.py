@@ -1,15 +1,18 @@
+import json
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 
 from .. import data_source
 from ..logic.allocation import find_alternative_room
 from ..logic.dashboard import get_dashboard_summary
 from ..logic.errors import NotFoundError
+from ..logic.navigation import find_route
 from ..logic.simulate import run_what_if
 from ..logic.utilization import calculate_utilization
 
@@ -135,6 +138,42 @@ class AlternativeRoomRequest(RequestBody):
     excluded_room_ids: list[str] = Field(default_factory=list)
 
 
+class NavigationRouteRequest(RequestBody):
+    from_id: StrictStr = Field(min_length=1)
+    to_id: StrictStr = Field(min_length=1)
+    avoid_stairs: StrictBool = False
+
+
+class NavigationNodeResponse(BaseModel):
+    id: str
+    type: Literal["gate", "junction", "entrance", "stairs", "lift", "room"]
+    building_id: str | None
+    floor: int | None
+    name: str
+
+
+class NavigationEdgeResponse(BaseModel):
+    from_: str = Field(alias="from")
+    to: str
+    distance_m: float
+    kind: Literal["path", "stairs", "lift"]
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class NavigationGraphResponse(BaseModel):
+    nodes: list[NavigationNodeResponse]
+    edges: list[NavigationEdgeResponse]
+
+
+class NavigationRouteResponse(BaseModel):
+    path_nodes: list[str]
+    distance_m: float | None
+    duration_min: float | None
+    steps: list[str]
+    message: str | None = None
+
+
 @router.get(
     "/rooms/{room_id}/utilization",
     response_model=UtilizationResponse,
@@ -195,4 +234,33 @@ def alternative_room(request: AlternativeRoomRequest) -> dict | None:
         request.room_type,
         rooms,
         excluded_room_ids=set(request.excluded_room_ids),
+    )
+
+
+@router.get(
+    "/navigation/graph",
+    response_model=NavigationGraphResponse,
+)
+def navigation_graph() -> dict:
+    graph_path = Path(__file__).resolve().parents[2] / "data" / "navigation_graph.json"
+    with graph_path.open(encoding="utf-8") as graph_file:
+        return json.load(graph_file)
+
+
+@router.post(
+    "/navigation/route",
+    response_model=NavigationRouteResponse,
+    response_model_exclude_none=True,
+    responses={
+        400: {"description": "Invalid navigation input"},
+        404: {"description": "Unknown navigation node ID"},
+    },
+)
+def navigation_route(request: NavigationRouteRequest) -> dict:
+    graph = navigation_graph()
+    return find_route(
+        graph,
+        request.from_id,
+        request.to_id,
+        avoid_stairs=request.avoid_stairs,
     )

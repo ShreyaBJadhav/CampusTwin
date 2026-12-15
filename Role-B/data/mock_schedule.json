@@ -26,13 +26,13 @@
   {
     "class_id": "class-005",
     "room_id": "acad-east-cr-201",
-    "student_count": 31,
+    "student_count": 30,
     "type": "classroom"
   },
   {
     "class_id": "class-006",
     "room_id": "acad-east-cr-202",
-    "student_count": 33,
+    "student_count": 31,
     "type": "classroom"
   },
   {
@@ -62,7 +62,7 @@
   {
     "class_id": "class-011",
     "room_id": "acad-east-cr-303",
-    "student_count": 35,
+    "student_count": 38,
     "type": "classroom"
   },
   {
@@ -74,13 +74,13 @@
   {
     "class_id": "class-013",
     "room_id": "acad-east-cr-401",
-    "student_count": 37,
+    "student_count": 40,
     "type": "classroom"
   },
   {
     "class_id": "class-014",
     "room_id": "acad-east-cr-402",
-    "student_count": 32,
+    "student_count": 41,
     "type": "classroom"
   },
   {
@@ -122,13 +122,13 @@
   {
     "class_id": "class-021",
     "room_id": "acad-east-cr-201",
-    "student_count": 31,
+    "student_count": 30,
     "type": "classroom"
   },
   {
     "class_id": "class-022",
     "room_id": "acad-east-cr-202",
-    "student_count": 49,
+    "student_count": 31,
     "type": "classroom"
   },
   {
@@ -146,49 +146,49 @@
   {
     "class_id": "class-025",
     "room_id": "acad-east-cr-301",
-    "student_count": 45,
+    "student_count": 52,
     "type": "classroom"
   },
   {
     "class_id": "class-026",
     "room_id": "acad-east-cr-302",
-    "student_count": 53,
+    "student_count": 49,
     "type": "classroom"
   },
   {
     "class_id": "class-027",
     "room_id": "acad-east-cr-303",
-    "student_count": 35,
+    "student_count": 44,
     "type": "classroom"
   },
   {
     "class_id": "class-028",
     "room_id": "acad-east-cr-304",
-    "student_count": 54,
+    "student_count": 45,
     "type": "classroom"
   },
   {
     "class_id": "class-029",
     "room_id": "acad-east-cr-401",
-    "student_count": 37,
+    "student_count": 54,
     "type": "classroom"
   },
   {
     "class_id": "class-030",
     "room_id": "acad-east-cr-402",
-    "student_count": 32,
+    "student_count": 44,
     "type": "classroom"
   },
   {
     "class_id": "class-031",
     "room_id": "acad-east-cr-403",
-    "student_count": 55,
+    "student_count": 43,
     "type": "classroom"
   },
   {
     "class_id": "class-032",
     "room_id": "acad-east-cr-404",
-    "student_count": 53,
+    "student_count": 54,
     "type": "classroom"
   },
   {
@@ -218,7 +218,7 @@
   {
     "class_id": "class-037",
     "room_id": "acad-east-cr-201",
-    "student_count": 31,
+    "student_count": 30,
     "type": "classroom"
   },
   {

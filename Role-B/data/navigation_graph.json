@@ -1,0 +1,2243 @@
+{
+  "nodes": [
+    {
+      "id": "main-gate",
+      "type": "gate",
+      "building_id": null,
+      "floor": null,
+      "name": "Main Gate"
+    },
+    {
+      "id": "central-quad",
+      "type": "junction",
+      "building_id": null,
+      "floor": null,
+      "name": "Central Quad"
+    },
+    {
+      "id": "academic-east-entrance",
+      "type": "entrance",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Academic East Entrance"
+    },
+    {
+      "id": "academic-east-floor-1-corridor",
+      "type": "junction",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Academic East Floor 1 Corridor"
+    },
+    {
+      "id": "academic-east-floor-1-stairs",
+      "type": "stairs",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Academic East Stairs - Floor 1"
+    },
+    {
+      "id": "academic-east-floor-1-lift",
+      "type": "lift",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Academic East Lift - Floor 1"
+    },
+    {
+      "id": "acad-east-cr-101",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Classroom 101"
+    },
+    {
+      "id": "acad-east-cr-102",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Classroom 102"
+    },
+    {
+      "id": "acad-east-cr-103",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Classroom 103"
+    },
+    {
+      "id": "acad-east-cr-104",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Classroom 104"
+    },
+    {
+      "id": "acad-east-lab-101",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Physics Lab 101"
+    },
+    {
+      "id": "acad-east-lab-102",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Chemistry Lab 102"
+    },
+    {
+      "id": "acad-east-sem-101",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 1,
+      "name": "Seminar Hall 1A"
+    },
+    {
+      "id": "academic-east-floor-2-corridor",
+      "type": "junction",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Academic East Floor 2 Corridor"
+    },
+    {
+      "id": "academic-east-floor-2-stairs",
+      "type": "stairs",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Academic East Stairs - Floor 2"
+    },
+    {
+      "id": "academic-east-floor-2-lift",
+      "type": "lift",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Academic East Lift - Floor 2"
+    },
+    {
+      "id": "acad-east-cr-201",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Classroom 201"
+    },
+    {
+      "id": "acad-east-cr-202",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Classroom 202"
+    },
+    {
+      "id": "acad-east-cr-203",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Classroom 203"
+    },
+    {
+      "id": "acad-east-cr-204",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Classroom 204"
+    },
+    {
+      "id": "acad-east-lab-201",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Physics Lab 201"
+    },
+    {
+      "id": "acad-east-lab-202",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Chemistry Lab 202"
+    },
+    {
+      "id": "acad-east-sem-201",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 2,
+      "name": "Seminar Hall 2B"
+    },
+    {
+      "id": "academic-east-floor-3-corridor",
+      "type": "junction",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Academic East Floor 3 Corridor"
+    },
+    {
+      "id": "academic-east-floor-3-stairs",
+      "type": "stairs",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Academic East Stairs - Floor 3"
+    },
+    {
+      "id": "academic-east-floor-3-lift",
+      "type": "lift",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Academic East Lift - Floor 3"
+    },
+    {
+      "id": "acad-east-cr-301",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Classroom 301"
+    },
+    {
+      "id": "acad-east-cr-302",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Classroom 302"
+    },
+    {
+      "id": "acad-east-cr-303",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Classroom 303"
+    },
+    {
+      "id": "acad-east-cr-304",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Classroom 304"
+    },
+    {
+      "id": "acad-east-lab-301",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Physics Lab 301"
+    },
+    {
+      "id": "acad-east-lab-302",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Chemistry Lab 302"
+    },
+    {
+      "id": "acad-east-sem-301",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 3,
+      "name": "Seminar Hall 3B"
+    },
+    {
+      "id": "academic-east-floor-4-corridor",
+      "type": "junction",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Academic East Floor 4 Corridor"
+    },
+    {
+      "id": "academic-east-floor-4-stairs",
+      "type": "stairs",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Academic East Stairs - Floor 4"
+    },
+    {
+      "id": "academic-east-floor-4-lift",
+      "type": "lift",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Academic East Lift - Floor 4"
+    },
+    {
+      "id": "acad-east-cr-401",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Classroom 401"
+    },
+    {
+      "id": "acad-east-cr-402",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Classroom 402"
+    },
+    {
+      "id": "acad-east-cr-403",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Classroom 403"
+    },
+    {
+      "id": "acad-east-cr-404",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Classroom 404"
+    },
+    {
+      "id": "acad-east-lab-401",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Physics Lab 401"
+    },
+    {
+      "id": "acad-east-lab-402",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Chemistry Lab 402"
+    },
+    {
+      "id": "acad-east-sem-401",
+      "type": "room",
+      "building_id": "academic-east",
+      "floor": 4,
+      "name": "Seminar Hall 4B"
+    },
+    {
+      "id": "academic-west-entrance",
+      "type": "entrance",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Academic West Entrance"
+    },
+    {
+      "id": "academic-west-floor-1-corridor",
+      "type": "junction",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Academic West Floor 1 Corridor"
+    },
+    {
+      "id": "academic-west-floor-1-stairs",
+      "type": "stairs",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Academic West Stairs - Floor 1"
+    },
+    {
+      "id": "academic-west-floor-1-lift",
+      "type": "lift",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Academic West Lift - Floor 1"
+    },
+    {
+      "id": "acad-west-cr-101",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Classroom 101"
+    },
+    {
+      "id": "acad-west-cr-102",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Classroom 102"
+    },
+    {
+      "id": "acad-west-cr-103",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Classroom 103"
+    },
+    {
+      "id": "acad-west-cr-104",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Classroom 104"
+    },
+    {
+      "id": "acad-west-lab-101",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Physics Lab 101"
+    },
+    {
+      "id": "acad-west-lab-102",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Chemistry Lab 102"
+    },
+    {
+      "id": "acad-west-sem-101",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 1,
+      "name": "Seminar Hall 1A"
+    },
+    {
+      "id": "academic-west-floor-2-corridor",
+      "type": "junction",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Academic West Floor 2 Corridor"
+    },
+    {
+      "id": "academic-west-floor-2-stairs",
+      "type": "stairs",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Academic West Stairs - Floor 2"
+    },
+    {
+      "id": "academic-west-floor-2-lift",
+      "type": "lift",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Academic West Lift - Floor 2"
+    },
+    {
+      "id": "acad-west-cr-201",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Classroom 201"
+    },
+    {
+      "id": "acad-west-cr-202",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Classroom 202"
+    },
+    {
+      "id": "acad-west-cr-203",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Classroom 203"
+    },
+    {
+      "id": "acad-west-cr-204",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Classroom 204"
+    },
+    {
+      "id": "acad-west-lab-201",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Physics Lab 201"
+    },
+    {
+      "id": "acad-west-lab-202",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Chemistry Lab 202"
+    },
+    {
+      "id": "acad-west-sem-201",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 2,
+      "name": "Seminar Hall 2B"
+    },
+    {
+      "id": "academic-west-floor-3-corridor",
+      "type": "junction",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Academic West Floor 3 Corridor"
+    },
+    {
+      "id": "academic-west-floor-3-stairs",
+      "type": "stairs",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Academic West Stairs - Floor 3"
+    },
+    {
+      "id": "academic-west-floor-3-lift",
+      "type": "lift",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Academic West Lift - Floor 3"
+    },
+    {
+      "id": "acad-west-cr-301",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Classroom 301"
+    },
+    {
+      "id": "acad-west-cr-302",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Classroom 302"
+    },
+    {
+      "id": "acad-west-cr-303",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Classroom 303"
+    },
+    {
+      "id": "acad-west-cr-304",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Classroom 304"
+    },
+    {
+      "id": "acad-west-lab-301",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Physics Lab 301"
+    },
+    {
+      "id": "acad-west-lab-302",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Chemistry Lab 302"
+    },
+    {
+      "id": "acad-west-sem-301",
+      "type": "room",
+      "building_id": "academic-west",
+      "floor": 3,
+      "name": "Seminar Hall 3B"
+    },
+    {
+      "id": "science-west-entrance",
+      "type": "entrance",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Science West Entrance"
+    },
+    {
+      "id": "science-west-floor-1-corridor",
+      "type": "junction",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Science West Floor 1 Corridor"
+    },
+    {
+      "id": "science-west-floor-1-stairs",
+      "type": "stairs",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Science West Stairs - Floor 1"
+    },
+    {
+      "id": "science-west-floor-1-lift",
+      "type": "lift",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Science West Lift - Floor 1"
+    },
+    {
+      "id": "sci-west-cr-101",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Classroom 101"
+    },
+    {
+      "id": "sci-west-cr-102",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Classroom 102"
+    },
+    {
+      "id": "sci-west-cr-103",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Classroom 103"
+    },
+    {
+      "id": "sci-west-cr-104",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Classroom 104"
+    },
+    {
+      "id": "sci-west-lab-101",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Physics Lab 101"
+    },
+    {
+      "id": "sci-west-lab-102",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Chemistry Lab 102"
+    },
+    {
+      "id": "sci-west-sem-101",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 1,
+      "name": "Seminar Hall 1A"
+    },
+    {
+      "id": "science-west-floor-2-corridor",
+      "type": "junction",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Science West Floor 2 Corridor"
+    },
+    {
+      "id": "science-west-floor-2-stairs",
+      "type": "stairs",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Science West Stairs - Floor 2"
+    },
+    {
+      "id": "science-west-floor-2-lift",
+      "type": "lift",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Science West Lift - Floor 2"
+    },
+    {
+      "id": "sci-west-cr-201",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Classroom 201"
+    },
+    {
+      "id": "sci-west-cr-202",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Classroom 202"
+    },
+    {
+      "id": "sci-west-cr-203",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Classroom 203"
+    },
+    {
+      "id": "sci-west-cr-204",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Classroom 204"
+    },
+    {
+      "id": "sci-west-lab-201",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Physics Lab 201"
+    },
+    {
+      "id": "sci-west-lab-202",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Chemistry Lab 202"
+    },
+    {
+      "id": "sci-west-sem-201",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 2,
+      "name": "Seminar Hall 2B"
+    },
+    {
+      "id": "science-west-floor-3-corridor",
+      "type": "junction",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Science West Floor 3 Corridor"
+    },
+    {
+      "id": "science-west-floor-3-stairs",
+      "type": "stairs",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Science West Stairs - Floor 3"
+    },
+    {
+      "id": "science-west-floor-3-lift",
+      "type": "lift",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Science West Lift - Floor 3"
+    },
+    {
+      "id": "sci-west-cr-301",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Classroom 301"
+    },
+    {
+      "id": "sci-west-cr-302",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Classroom 302"
+    },
+    {
+      "id": "sci-west-cr-303",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Classroom 303"
+    },
+    {
+      "id": "sci-west-cr-304",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Classroom 304"
+    },
+    {
+      "id": "sci-west-lab-301",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Physics Lab 301"
+    },
+    {
+      "id": "sci-west-lab-302",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Chemistry Lab 302"
+    },
+    {
+      "id": "sci-west-sem-301",
+      "type": "room",
+      "building_id": "science-west",
+      "floor": 3,
+      "name": "Seminar Hall 3B"
+    },
+    {
+      "id": "laboratory-block-entrance",
+      "type": "entrance",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Laboratory Block Entrance"
+    },
+    {
+      "id": "laboratory-block-floor-1-corridor",
+      "type": "junction",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Laboratory Block Floor 1 Corridor"
+    },
+    {
+      "id": "laboratory-block-floor-1-stairs",
+      "type": "stairs",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Laboratory Block Stairs - Floor 1"
+    },
+    {
+      "id": "laboratory-block-floor-1-lift",
+      "type": "lift",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Laboratory Block Lift - Floor 1"
+    },
+    {
+      "id": "lab-block-cr-101",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Classroom 101"
+    },
+    {
+      "id": "lab-block-cr-102",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Classroom 102"
+    },
+    {
+      "id": "lab-block-cr-103",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Classroom 103"
+    },
+    {
+      "id": "lab-block-lab-101",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Biology Lab 101"
+    },
+    {
+      "id": "lab-block-lab-102",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 1,
+      "name": "Engineering Lab 102"
+    },
+    {
+      "id": "laboratory-block-floor-2-corridor",
+      "type": "junction",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Laboratory Block Floor 2 Corridor"
+    },
+    {
+      "id": "laboratory-block-floor-2-stairs",
+      "type": "stairs",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Laboratory Block Stairs - Floor 2"
+    },
+    {
+      "id": "laboratory-block-floor-2-lift",
+      "type": "lift",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Laboratory Block Lift - Floor 2"
+    },
+    {
+      "id": "lab-block-cr-201",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Classroom 201"
+    },
+    {
+      "id": "lab-block-cr-202",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Classroom 202"
+    },
+    {
+      "id": "lab-block-cr-203",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Classroom 203"
+    },
+    {
+      "id": "lab-block-lab-201",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Biology Lab 201"
+    },
+    {
+      "id": "lab-block-lab-202",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 2,
+      "name": "Engineering Lab 202"
+    },
+    {
+      "id": "laboratory-block-floor-3-corridor",
+      "type": "junction",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Laboratory Block Floor 3 Corridor"
+    },
+    {
+      "id": "laboratory-block-floor-3-stairs",
+      "type": "stairs",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Laboratory Block Stairs - Floor 3"
+    },
+    {
+      "id": "laboratory-block-floor-3-lift",
+      "type": "lift",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Laboratory Block Lift - Floor 3"
+    },
+    {
+      "id": "lab-block-cr-301",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Classroom 301"
+    },
+    {
+      "id": "lab-block-cr-302",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Classroom 302"
+    },
+    {
+      "id": "lab-block-cr-303",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Classroom 303"
+    },
+    {
+      "id": "lab-block-lab-301",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Biology Lab 301"
+    },
+    {
+      "id": "lab-block-lab-302",
+      "type": "room",
+      "building_id": "laboratory-block",
+      "floor": 3,
+      "name": "Engineering Lab 302"
+    },
+    {
+      "id": "library-building-entrance",
+      "type": "entrance",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Library Entrance"
+    },
+    {
+      "id": "library-building-floor-1-corridor",
+      "type": "junction",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Library Floor 1 Corridor"
+    },
+    {
+      "id": "library-building-floor-1-stairs",
+      "type": "stairs",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Library Stairs - Floor 1"
+    },
+    {
+      "id": "library-building-floor-1-lift",
+      "type": "lift",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Library Lift - Floor 1"
+    },
+    {
+      "id": "lib-digital-101",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Digital Library 101"
+    },
+    {
+      "id": "lib-quiet-102",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Quiet Room 102"
+    },
+    {
+      "id": "lib-reading-101",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Reading Hall 101"
+    },
+    {
+      "id": "lib-study-103",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 1,
+      "name": "Study Room 103"
+    },
+    {
+      "id": "library-building-floor-2-corridor",
+      "type": "junction",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Library Floor 2 Corridor"
+    },
+    {
+      "id": "library-building-floor-2-stairs",
+      "type": "stairs",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Library Stairs - Floor 2"
+    },
+    {
+      "id": "library-building-floor-2-lift",
+      "type": "lift",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Library Lift - Floor 2"
+    },
+    {
+      "id": "lib-digital-201",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Digital Library 201"
+    },
+    {
+      "id": "lib-quiet-202",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Quiet Room 202"
+    },
+    {
+      "id": "lib-reading-201",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Reading Hall 201"
+    },
+    {
+      "id": "lib-study-203",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 2,
+      "name": "Study Room 203"
+    },
+    {
+      "id": "library-building-floor-3-corridor",
+      "type": "junction",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Library Floor 3 Corridor"
+    },
+    {
+      "id": "library-building-floor-3-stairs",
+      "type": "stairs",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Library Stairs - Floor 3"
+    },
+    {
+      "id": "library-building-floor-3-lift",
+      "type": "lift",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Library Lift - Floor 3"
+    },
+    {
+      "id": "lib-digital-301",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Digital Library 301"
+    },
+    {
+      "id": "lib-quiet-302",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Quiet Room 302"
+    },
+    {
+      "id": "lib-reading-301",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Reading Hall 301"
+    },
+    {
+      "id": "lib-study-303",
+      "type": "room",
+      "building_id": "library-building",
+      "floor": 3,
+      "name": "Study Room 303"
+    },
+    {
+      "id": "administration-entrance",
+      "type": "entrance",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Administration Entrance"
+    },
+    {
+      "id": "administration-floor-1-corridor",
+      "type": "junction",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Administration Floor 1 Corridor"
+    },
+    {
+      "id": "administration-floor-1-stairs",
+      "type": "stairs",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Administration Stairs - Floor 1"
+    },
+    {
+      "id": "administration-floor-1-lift",
+      "type": "lift",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Administration Lift - Floor 1"
+    },
+    {
+      "id": "admin-conference-104",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Conference Hall 104"
+    },
+    {
+      "id": "admin-meeting-103",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Meeting Room 103"
+    },
+    {
+      "id": "admin-office-102",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Faculty Office 102"
+    },
+    {
+      "id": "admin-reception-101",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 1,
+      "name": "Reception 101"
+    },
+    {
+      "id": "administration-floor-2-corridor",
+      "type": "junction",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Administration Floor 2 Corridor"
+    },
+    {
+      "id": "administration-floor-2-stairs",
+      "type": "stairs",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Administration Stairs - Floor 2"
+    },
+    {
+      "id": "administration-floor-2-lift",
+      "type": "lift",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Administration Lift - Floor 2"
+    },
+    {
+      "id": "admin-conference-204",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Conference Hall 204"
+    },
+    {
+      "id": "admin-meeting-203",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Meeting Room 203"
+    },
+    {
+      "id": "admin-office-202",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Faculty Office 202"
+    },
+    {
+      "id": "admin-reception-201",
+      "type": "room",
+      "building_id": "administration",
+      "floor": 2,
+      "name": "Reception 201"
+    }
+  ],
+  "edges": [
+    {
+      "from": "main-gate",
+      "to": "central-quad",
+      "distance_m": 45,
+      "kind": "path"
+    },
+    {
+      "from": "central-quad",
+      "to": "academic-east-entrance",
+      "distance_m": 20,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-entrance",
+      "to": "academic-east-floor-1-corridor",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "academic-east-floor-1-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "academic-east-floor-1-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-cr-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-cr-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-cr-103",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-cr-104",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-lab-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-lab-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-corridor",
+      "to": "acad-east-sem-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-1-stairs",
+      "to": "academic-east-floor-2-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "academic-east-floor-1-lift",
+      "to": "academic-east-floor-2-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "academic-east-floor-2-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "academic-east-floor-2-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-cr-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-cr-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-cr-203",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-cr-204",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-lab-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-lab-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-corridor",
+      "to": "acad-east-sem-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-2-stairs",
+      "to": "academic-east-floor-3-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "academic-east-floor-2-lift",
+      "to": "academic-east-floor-3-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "academic-east-floor-3-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "academic-east-floor-3-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-cr-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-cr-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-cr-303",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-cr-304",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-lab-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-lab-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-corridor",
+      "to": "acad-east-sem-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-3-stairs",
+      "to": "academic-east-floor-4-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "academic-east-floor-3-lift",
+      "to": "academic-east-floor-4-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "academic-east-floor-4-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "academic-east-floor-4-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-cr-401",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-cr-402",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-cr-403",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-cr-404",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-lab-401",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-lab-402",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-east-floor-4-corridor",
+      "to": "acad-east-sem-401",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "central-quad",
+      "to": "academic-west-entrance",
+      "distance_m": 23,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-entrance",
+      "to": "academic-west-floor-1-corridor",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "academic-west-floor-1-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "academic-west-floor-1-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-cr-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-cr-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-cr-103",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-cr-104",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-lab-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-lab-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-corridor",
+      "to": "acad-west-sem-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-1-stairs",
+      "to": "academic-west-floor-2-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "academic-west-floor-1-lift",
+      "to": "academic-west-floor-2-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "academic-west-floor-2-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "academic-west-floor-2-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-cr-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-cr-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-cr-203",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-cr-204",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-lab-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-lab-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-corridor",
+      "to": "acad-west-sem-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-2-stairs",
+      "to": "academic-west-floor-3-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "academic-west-floor-2-lift",
+      "to": "academic-west-floor-3-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "academic-west-floor-3-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "academic-west-floor-3-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-cr-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-cr-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-cr-303",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-cr-304",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-lab-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-lab-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "academic-west-floor-3-corridor",
+      "to": "acad-west-sem-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "central-quad",
+      "to": "science-west-entrance",
+      "distance_m": 26,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-entrance",
+      "to": "science-west-floor-1-corridor",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "science-west-floor-1-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "science-west-floor-1-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-cr-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-cr-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-cr-103",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-cr-104",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-lab-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-lab-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-corridor",
+      "to": "sci-west-sem-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-1-stairs",
+      "to": "science-west-floor-2-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "science-west-floor-1-lift",
+      "to": "science-west-floor-2-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "science-west-floor-2-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "science-west-floor-2-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-cr-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-cr-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-cr-203",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-cr-204",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-lab-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-lab-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-corridor",
+      "to": "sci-west-sem-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-2-stairs",
+      "to": "science-west-floor-3-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "science-west-floor-2-lift",
+      "to": "science-west-floor-3-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "science-west-floor-3-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "science-west-floor-3-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-cr-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-cr-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-cr-303",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-cr-304",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-lab-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-lab-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "science-west-floor-3-corridor",
+      "to": "sci-west-sem-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "central-quad",
+      "to": "laboratory-block-entrance",
+      "distance_m": 29,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-entrance",
+      "to": "laboratory-block-floor-1-corridor",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "laboratory-block-floor-1-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "laboratory-block-floor-1-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "lab-block-cr-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "lab-block-cr-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "lab-block-cr-103",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "lab-block-lab-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-corridor",
+      "to": "lab-block-lab-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-1-stairs",
+      "to": "laboratory-block-floor-2-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "laboratory-block-floor-1-lift",
+      "to": "laboratory-block-floor-2-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "laboratory-block-floor-2-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "laboratory-block-floor-2-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "lab-block-cr-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "lab-block-cr-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "lab-block-cr-203",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "lab-block-lab-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-corridor",
+      "to": "lab-block-lab-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-2-stairs",
+      "to": "laboratory-block-floor-3-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "laboratory-block-floor-2-lift",
+      "to": "laboratory-block-floor-3-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "laboratory-block-floor-3-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "laboratory-block-floor-3-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "lab-block-cr-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "lab-block-cr-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "lab-block-cr-303",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "lab-block-lab-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "laboratory-block-floor-3-corridor",
+      "to": "lab-block-lab-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "central-quad",
+      "to": "library-building-entrance",
+      "distance_m": 32,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-entrance",
+      "to": "library-building-floor-1-corridor",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-corridor",
+      "to": "library-building-floor-1-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-corridor",
+      "to": "library-building-floor-1-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-corridor",
+      "to": "lib-digital-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-corridor",
+      "to": "lib-quiet-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-corridor",
+      "to": "lib-reading-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-corridor",
+      "to": "lib-study-103",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-1-stairs",
+      "to": "library-building-floor-2-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "library-building-floor-1-lift",
+      "to": "library-building-floor-2-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "library-building-floor-2-corridor",
+      "to": "library-building-floor-2-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-2-corridor",
+      "to": "library-building-floor-2-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-2-corridor",
+      "to": "lib-digital-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-2-corridor",
+      "to": "lib-quiet-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-2-corridor",
+      "to": "lib-reading-201",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-2-corridor",
+      "to": "lib-study-203",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-2-stairs",
+      "to": "library-building-floor-3-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "library-building-floor-2-lift",
+      "to": "library-building-floor-3-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "library-building-floor-3-corridor",
+      "to": "library-building-floor-3-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-3-corridor",
+      "to": "library-building-floor-3-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-3-corridor",
+      "to": "lib-digital-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-3-corridor",
+      "to": "lib-quiet-302",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-3-corridor",
+      "to": "lib-reading-301",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "library-building-floor-3-corridor",
+      "to": "lib-study-303",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "central-quad",
+      "to": "administration-entrance",
+      "distance_m": 35,
+      "kind": "path"
+    },
+    {
+      "from": "administration-entrance",
+      "to": "administration-floor-1-corridor",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-corridor",
+      "to": "administration-floor-1-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-corridor",
+      "to": "administration-floor-1-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-corridor",
+      "to": "admin-conference-104",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-corridor",
+      "to": "admin-meeting-103",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-corridor",
+      "to": "admin-office-102",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-corridor",
+      "to": "admin-reception-101",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-1-stairs",
+      "to": "administration-floor-2-stairs",
+      "distance_m": 18,
+      "kind": "stairs"
+    },
+    {
+      "from": "administration-floor-1-lift",
+      "to": "administration-floor-2-lift",
+      "distance_m": 4,
+      "kind": "lift"
+    },
+    {
+      "from": "administration-floor-2-corridor",
+      "to": "administration-floor-2-stairs",
+      "distance_m": 4,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-2-corridor",
+      "to": "administration-floor-2-lift",
+      "distance_m": 5,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-2-corridor",
+      "to": "admin-conference-204",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-2-corridor",
+      "to": "admin-meeting-203",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-2-corridor",
+      "to": "admin-office-202",
+      "distance_m": 8,
+      "kind": "path"
+    },
+    {
+      "from": "administration-floor-2-corridor",
+      "to": "admin-reception-201",
+      "distance_m": 8,
+      "kind": "path"
+    }
+  ]
+}

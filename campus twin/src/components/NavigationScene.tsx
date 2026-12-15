@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Grid, Html, Line, OrbitControls } from '@react-three/drei'
+import { Grid, Line, OrbitControls } from '@react-three/drei'
 import { Navigation, PersonStanding } from 'lucide-react'
 import { InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Shape, ShapeGeometry, Vector3 } from 'three'
 import type { Group } from 'three'
@@ -34,6 +34,9 @@ interface NavigationSceneProps {
   rooms: Room[]
   statuses: Record<string, RoomStatus>
   floorLayouts: FloorLayout[]
+  onSelectBuilding: (buildingId: string) => void
+  onSelectDestination: (nodeId: string) => void
+  onCurrentPositionChange: (nodeId: string) => void
   activeStep: number
   cameraInsets: CameraInsets
   stepsOpen: boolean
@@ -43,6 +46,23 @@ interface NavigationSceneProps {
   cameraResetToken: number
   onStepChange: (stepIndex: number) => void
   onComplete: () => void
+}
+
+interface NavigationOverlayElements {
+  marker: HTMLSpanElement | null
+  heading: HTMLSpanElement | null
+  start: HTMLDivElement | null
+  destination: HTMLDivElement | null
+  status: HTMLDivElement | null
+  buildingLabels: Map<string, HTMLSpanElement>
+}
+
+interface NavigationOverlayRef {
+  current: NavigationOverlayElements
+}
+
+interface NavigationMarkerRef {
+  current: Group | null
 }
 
 const CAMPUS_CAMERA_DIRECTION: Point3 = [
@@ -349,6 +369,8 @@ function PersonMarker({
   segmentDistances,
   stepIndices,
   progressRef,
+  markerRef,
+  overlayElements,
   isPlaying,
   speed,
   restartToken,
@@ -359,14 +381,14 @@ function PersonMarker({
   segmentDistances: number[]
   stepIndices: number[]
   progressRef: { current: RouteProgress }
+  markerRef: NavigationMarkerRef
+  overlayElements: NavigationOverlayRef
   isPlaying: boolean
   speed: number
   restartToken: number
   onStepChange: (stepIndex: number) => void
   onComplete: () => void
 }) {
-  const marker = useRef<Group>(null)
-  const heading = useRef<HTMLSpanElement>(null)
   const elapsed = useRef(0)
   const lastStep = useRef(-1)
   const finished = useRef(false)
@@ -380,12 +402,12 @@ function PersonMarker({
   }, [points, segmentDistances, speed])
 
   useFrame((_, delta) => {
-    if (!marker.current) return
+    if (!markerRef.current) return
     if (segments.total === 0) {
       if (segments.coordinates[0]) {
-        marker.current.position.set(segments.coordinates[0].x, segments.coordinates[0].y + 0.55, segments.coordinates[0].z)
+        markerRef.current.position.set(segments.coordinates[0].x, segments.coordinates[0].y + 0.55, segments.coordinates[0].z)
       }
-      heading.current?.style.setProperty('--travel-heading', '0deg')
+      overlayElements.current.heading?.style.setProperty('--travel-heading', '0deg')
       progressRef.current = { segmentIndex: 0, progress: 0 }
       return
     }
@@ -412,11 +434,11 @@ function PersonMarker({
       remaining -= duration
     }
     vector.copy(segments.coordinates[segmentIndex]).lerp(segments.coordinates[segmentIndex + 1], progress)
-    marker.current.position.set(vector.x, vector.y + 0.55, vector.z)
+    markerRef.current.position.set(vector.x, vector.y + 0.55, vector.z)
     const from = segments.coordinates[segmentIndex]
     const to = segments.coordinates[segmentIndex + 1]
     const headingDegrees = Math.atan2(to.x - from.x, -(to.z - from.z)) * 180 / Math.PI
-    heading.current?.style.setProperty('--travel-heading', `${headingDegrees}deg`)
+    overlayElements.current.heading?.style.setProperty('--travel-heading', `${headingDegrees}deg`)
     progressRef.current = { segmentIndex, progress }
 
     const stepIndex = elapsed.current === 0
@@ -432,43 +454,81 @@ function PersonMarker({
     }
   })
 
-  if (points.length === 0) return null
-  return (
-    <group ref={marker} raycast={() => null}>
-      <Html center occlude={false} zIndexRange={[2147483647, 2147483647]} style={{ pointerEvents: 'none' }}>
-        <span className="navigation-person-marker" aria-label="Simulated pedestrian">
-          <span ref={heading} className="navigation-person-heading" aria-label="Direction of travel">
-            <Navigation size={13} strokeWidth={2.8} />
-          </span>
-          <PersonStanding size={26} strokeWidth={2.2} aria-hidden="true" />
-        </span>
-      </Html>
-    </group>
-  )
+  return <group ref={markerRef} raycast={() => null} />
 }
 
-function EndpointPin({ position, label, kind }: { position: Point3; label: string; kind: 'start' | 'destination' }) {
-  return (
-    <group position={[position[0], 0.2, position[2]]}>
-      <Html position={[0, 0.85, 0]} center occlude={false} style={{ pointerEvents: 'none' }}>
-        <div className={`navigation-endpoint navigation-endpoint--${kind}`}>
-          <span className="navigation-endpoint__pin" aria-hidden="true" />
-          <span className="navigation-endpoint__label">{label}</span>
-        </div>
-      </Html>
-    </group>
-  )
+function CurrentPositionTracker({
+  points,
+  progressRef,
+  nodePositions,
+  onCurrentPositionChange,
+}: {
+  points: Point3[]
+  progressRef: { current: RouteProgress }
+  nodePositions: Map<string, Point3>
+  onCurrentPositionChange: (nodeId: string) => void
+}) {
+  const point = useMemo(() => new Vector3(), [])
+  const nearestNodeId = useRef<string | null>(null)
+
+  useFrame(() => {
+    if (points.length === 0) return
+    const lastIndex = points.length - 1
+    const segmentIndex = Math.max(0, Math.min(progressRef.current.segmentIndex, lastIndex))
+    const from = points[segmentIndex]
+    const to = points[Math.min(segmentIndex + 1, lastIndex)]
+    const progress = segmentIndex === lastIndex ? 0 : progressRef.current.progress
+    point.set(
+      from[0] + (to[0] - from[0]) * progress,
+      from[1] + (to[1] - from[1]) * progress,
+      from[2] + (to[2] - from[2]) * progress,
+    )
+
+    let closestId: string | null = null
+    let closestDistance = Number.POSITIVE_INFINITY
+    for (const [nodeId, position] of nodePositions) {
+      const dx = point.x - position[0]
+      const dy = point.y - position[1]
+      const dz = point.z - position[2]
+      const distance = dx * dx + dy * dy + dz * dz
+      if (distance < closestDistance) {
+        closestDistance = distance
+        closestId = nodeId
+      }
+    }
+    if (closestId && closestId !== nearestNodeId.current) {
+      nearestNodeId.current = closestId
+      onCurrentPositionChange(closestId)
+    }
+  })
+
+  return null
 }
 
-function BuildingLabels({
+function NavigationOverlayProjector({
   buildings,
   dimmedBuildingIds,
+  hiddenBuildingId,
+  start,
+  destination,
+  markerRef,
+  markerVisible,
+  statusPosition,
+  statusVisible,
+  overlayElements,
 }: {
   buildings: CampusBuilding[]
   dimmedBuildingIds: Set<string>
+  hiddenBuildingId: string | null
+  start: Point3 | undefined
+  destination: Point3 | undefined
+  markerRef: NavigationMarkerRef
+  markerVisible: boolean
+  statusPosition: Point3 | null
+  statusVisible: boolean
+  overlayElements: NavigationOverlayRef
 }) {
   const { camera, size } = useThree()
-  const labels = useRef<Array<HTMLSpanElement | null>>([])
   const labelPositions = useMemo(() => buildings.map((building) =>
     new Vector3(
       building.position[0],
@@ -479,18 +539,20 @@ function BuildingLabels({
 
   useFrame(() => {
     const candidates = labelPositions.flatMap((position, index) => {
-      const element = labels.current[index]
+      const element = overlayElements.current.buildingLabels.get(buildings[index].id)
       if (!element) return []
       const projected = position.clone().project(camera)
       const rect = element.getBoundingClientRect()
       return [{
+        buildingId: buildings[index].id,
         element,
         x: (projected.x + 1) * size.width / 2,
         y: (1 - projected.y) * size.height / 2,
         width: rect.width,
         height: rect.height,
         depth: camera.position.distanceTo(position),
-        onScreen: projected.z >= -1 && projected.z <= 1
+        onScreen: buildings[index].id !== hiddenBuildingId
+          && projected.z >= -1 && projected.z <= 1
           && projected.x >= -1 && projected.x <= 1
           && projected.y >= -1 && projected.y <= 1,
       }]
@@ -503,34 +565,66 @@ function BuildingLabels({
         && Math.abs(candidate.y - other.y) < (candidate.height + other.height) / 2 + 5,
       )
       const visible = candidate.onScreen && !overlaps
+      candidate.element.style.left = `${candidate.x}px`
+      candidate.element.style.top = `${candidate.y}px`
       candidate.element.style.visibility = visible ? 'visible' : 'hidden'
+      candidate.element.classList.toggle(
+        'navigation-building-label--dimmed',
+        dimmedBuildingIds.has(candidate.buildingId),
+      )
       if (visible) occupied.push(candidate)
     }
+
+    const projectElement = (element: HTMLElement | null, position: Point3 | null | undefined, visible: boolean) => {
+      if (!element || !position) {
+        if (element) element.style.visibility = 'hidden'
+        return
+      }
+      const projected = new Vector3(...position).project(camera)
+      const onScreen = projected.z >= -1 && projected.z <= 1
+        && projected.x >= -1 && projected.x <= 1
+        && projected.y >= -1 && projected.y <= 1
+      element.style.visibility = visible && onScreen ? 'visible' : 'hidden'
+      element.style.left = `${(projected.x + 1) * size.width / 2}px`
+      element.style.top = `${(1 - projected.y) * size.height / 2}px`
+    }
+
+    const markerPosition = markerRef.current?.position
+    projectElement(overlayElements.current.start, start ?? null, start !== undefined)
+    projectElement(overlayElements.current.destination, destination ?? null, destination !== undefined)
+    projectElement(
+      overlayElements.current.marker,
+      markerPosition ? [markerPosition.x, markerPosition.y, markerPosition.z] : null,
+      markerVisible,
+    )
+    projectElement(overlayElements.current.status, statusPosition, statusVisible)
   })
 
-  return (
-    <>
-      {buildings.map((building, index) => (
-        <group key={building.id} position={building.position}>
-          <Html position={[0, building.size[1] + 0.62, 0]} center occlude={false} style={{ pointerEvents: 'none' }}>
-            <span
-              ref={(element) => { labels.current[index] = element }}
-              className={`navigation-building-label${dimmedBuildingIds.has(building.id) ? ' navigation-building-label--dimmed' : ''}`}
-            >
-              {building.name}
-            </span>
-          </Html>
-        </group>
-      ))}
-    </>
-  )
+  return null
 }
 
-function NavigationBuilding({ building, dimmed }: { building: CampusBuilding; dimmed: boolean }) {
+function NavigationBuilding({
+  building,
+  dimmed,
+  onSelect,
+}: {
+  building: CampusBuilding
+  dimmed: boolean
+  onSelect: (buildingId: string) => void
+}) {
   const [width, height, depth] = building.size
   const opacity = dimmed ? 0.26 : 1
   return (
-    <group position={building.position}>
+    <group
+      position={building.position}
+      onClick={(event) => {
+        if (event.delta > 5) return
+        event.stopPropagation()
+        onSelect(building.id)
+      }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = 'auto' }}
+    >
       <mesh position={[0, height / 2 + 0.08, 0]} castShadow receiveShadow>
         <boxGeometry args={[width, height, depth]} />
         <meshStandardMaterial color={dimmed ? '#45534f' : '#c9d3e3'} transparent={dimmed} opacity={opacity} roughness={0.78} />
@@ -695,6 +789,9 @@ function NavigationSceneContents({
   rooms,
   statuses,
   floorLayouts,
+  onSelectBuilding,
+  onSelectDestination,
+  onCurrentPositionChange,
   activeStep,
   cameraInsets,
   stepsOpen,
@@ -704,8 +801,10 @@ function NavigationSceneContents({
   cameraResetToken,
   onStepChange,
   onComplete,
-}: NavigationSceneProps) {
+  overlayElements,
+}: NavigationSceneProps & { overlayElements: NavigationOverlayRef }) {
   const controlsRef = useRef<OrbitControlsImpl>(null)
+  const markerRef = useRef<Group>(null)
   const routeProgressRef = useRef<RouteProgress>({ segmentIndex: 0, progress: 0 })
   const positions = useMemo(
     () => buildNodePositions(graph, buildings, rooms, floorLayouts),
@@ -758,6 +857,13 @@ function NavigationSceneContents({
       destinationBuilding.position[2] + destinationRoomZ,
     ]
     : null, [destinationBuilding, destinationRoomX, destinationRoomZ, destinationStackIndex, hasEnteredDestinationBuilding])
+  const statusPosition: Point3 | null = destinationBuilding && destinationRoom
+    ? [
+      destinationBuilding.position[0] + destinationRoomX,
+      destinationBuilding.position[1] + destinationStackIndex * 1.5 + 0.78,
+      destinationBuilding.position[2] + destinationRoomZ,
+    ]
+    : null
   const indoorFocusKey = indoorTarget && destinationRoom
     ? `${routeKey}:${destinationRoom.id}`
     : null
@@ -805,7 +911,6 @@ function NavigationSceneContents({
   ), [buildings, destinationBuilding?.id, hasEnteredDestinationBuilding])
   const start = routeEntries.find((entry) => entry.index === 0)?.point
   const destination = routeEntries.find((entry) => entry.index === routeNodes.length - 1)?.point
-  const nodeNames = new Map(graph.nodes.map((node) => [node.id, node.name]))
 
   return (
     <>
@@ -826,6 +931,18 @@ function NavigationSceneContents({
         isPlaying={isPlaying}
         cameraResetToken={cameraResetToken}
         controlsRef={controlsRef}
+      />
+      <NavigationOverlayProjector
+        buildings={buildings}
+        dimmedBuildingIds={dimmedBuildingIds}
+        hiddenBuildingId={hasEnteredDestinationBuilding ? destinationBuilding?.id ?? null : null}
+        start={start}
+        destination={destination}
+        markerRef={markerRef}
+        markerVisible={routePoints.length > 0}
+        statusPosition={statusPosition}
+        statusVisible={Boolean(indoorTarget && destinationRoom && statuses[destinationRoom.id])}
+        overlayElements={overlayElements}
       />
       <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} minDistance={9} maxDistance={250} maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
@@ -849,16 +966,45 @@ function NavigationSceneContents({
       <mesh position={[0, 0.05, 8]}><boxGeometry args={[14, 0.025, 1.4]} /><meshBasicMaterial color="#33476B" /></mesh>
       <mesh position={[0, 0.05, 4]}><boxGeometry args={[1.4, 0.025, 1.3]} /><meshBasicMaterial color="#33476B" /></mesh>
       {visibleBuildings.map((building) => (
-        <NavigationBuilding key={building.id} building={building} dimmed={dimmedBuildingIds.has(building.id)} />
-      ))}
-      <BuildingLabels buildings={visibleBuildings} dimmedBuildingIds={dimmedBuildingIds} />
-      {hasEnteredDestinationBuilding && destinationBuilding && destinationFloor && (
-        <FloorStack3D
-          building={destinationBuilding}
-          floors={buildingFloors}
-          selectedFloor={destinationFloorNumber ?? null}
-          onSelectFloor={() => undefined}
+        <NavigationBuilding
+          key={building.id}
+          building={building}
+          dimmed={dimmedBuildingIds.has(building.id)}
+          onSelect={onSelectBuilding}
         />
+      ))}
+      {hasEnteredDestinationBuilding && destinationBuilding && destinationFloor && (
+        <>
+          <FloorStack3D
+            building={destinationBuilding}
+            floors={buildingFloors}
+            selectedFloor={destinationFloorNumber ?? null}
+            onSelectFloor={() => undefined}
+          />
+          <group position={destinationBuilding.position}>
+            {destinationFloorRooms.map((room, index) => {
+              if (graphNodesById.get(room.id)?.type !== 'room') return null
+              const [roomX, roomZ] = getFloorGridPosition(index, destinationFloorDimensions)
+              return (
+                <mesh
+                  key={room.id}
+                  position={[roomX, destinationStackIndex * 1.5 + 0.18, roomZ]}
+                  userData={{ navigationRoomTarget: true }}
+                  onClick={(event) => {
+                    if (event.delta > 5) return
+                    event.stopPropagation()
+                    onSelectDestination(room.id)
+                  }}
+                  onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+                  onPointerOut={() => { document.body.style.cursor = 'auto' }}
+                >
+                  <boxGeometry args={[1.6, 0.2, 1.2]} />
+                  <meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false} />
+                </mesh>
+              )
+            })}
+          </group>
+        </>
       )}
       {indoorTarget && destinationBuilding && destinationRoom && (
         <group position={destinationBuilding.position}>
@@ -873,16 +1019,6 @@ function NavigationSceneContents({
             color="#45eaff"
             lineWidth={2.5}
           />
-          {statuses[destinationRoom.id] && (
-            <Html
-              position={[destinationRoomX, destinationStackIndex * 1.5 + 0.78, destinationRoomZ]}
-              center
-              distanceFactor={12}
-              style={{ pointerEvents: 'none' }}
-            >
-              <StatusBadge status={statuses[destinationRoom.id]} />
-            </Html>
-          )}
         </group>
       )}
       {route && ribbonPoints.length > 1 && (
@@ -891,30 +1027,100 @@ function NavigationSceneContents({
           <RouteChevronFlow points={ribbonPoints} />
         </>
       )}
+      <PersonMarker
+        points={routePoints}
+        segmentDistances={segmentDistances}
+        stepIndices={routeStepIndices}
+        progressRef={routeProgressRef}
+        markerRef={markerRef}
+        overlayElements={overlayElements}
+        isPlaying={isPlaying}
+        speed={speed}
+        restartToken={restartToken}
+        onStepChange={onStepChange}
+        onComplete={onComplete}
+      />
       {routePoints.length > 0 && (
-        <PersonMarker
-          key={routeNodes.join(':')}
+        <CurrentPositionTracker
+          key={`current-position-${routeKey}`}
           points={routePoints}
-          segmentDistances={segmentDistances}
-          stepIndices={routeStepIndices}
           progressRef={routeProgressRef}
-          isPlaying={isPlaying}
-          speed={speed}
-          restartToken={restartToken}
-          onStepChange={onStepChange}
-          onComplete={onComplete}
+          nodePositions={positions}
+          onCurrentPositionChange={onCurrentPositionChange}
         />
       )}
-      {start && <EndpointPin position={start} label={`START · ${nodeNames.get(routeNodes[0]) ?? ''}`} kind="start" />}
-      {destination && <EndpointPin position={destination} label={`DESTINATION · ${nodeNames.get(routeNodes[routeNodes.length - 1]) ?? ''}`} kind="destination" />}
     </>
   )
 }
 
 export function NavigationScene(props: NavigationSceneProps) {
+  const overlayElements = useRef<NavigationOverlayElements>({
+    marker: null,
+    heading: null,
+    start: null,
+    destination: null,
+    status: null,
+    buildingLabels: new Map(),
+  })
+  const graphNodesById = new Map(props.graph.nodes.map((node) => [node.id, node]))
+  const startName = graphNodesById.get(props.route?.path_nodes[0] ?? '')?.name ?? ''
+  const destinationName = graphNodesById.get(props.route?.path_nodes.at(-1) ?? '')?.name ?? ''
+  const destinationNode = graphNodesById.get(props.route?.path_nodes.at(-1) ?? '')
+  const destinationRoom = destinationNode?.type === 'room'
+    ? props.rooms.find((room) => room.id === destinationNode.id)
+    : undefined
+  const destinationStatus = destinationRoom ? props.statuses[destinationRoom.id] : undefined
+
   return (
-    <Canvas className="navigation-map-canvas" dpr={[1, 1.5]} camera={{ position: [10, 12, 15], fov: 42 }}>
-      <NavigationSceneContents {...props} />
-    </Canvas>
+    <div className="navigation-scene-layer">
+      <Canvas className="navigation-map-canvas" dpr={[1, 1.5]} camera={{ position: [10, 12, 15], fov: 42 }}>
+        <NavigationSceneContents {...props} overlayElements={overlayElements} />
+      </Canvas>
+      <div className="navigation-html-overlay">
+        {props.buildings.map((building) => (
+          <span
+            key={building.id}
+            ref={(element) => {
+              if (element) overlayElements.current.buildingLabels.set(building.id, element)
+              else overlayElements.current.buildingLabels.delete(building.id)
+            }}
+            className="navigation-building-label"
+          >
+            {building.name}
+          </span>
+        ))}
+        <div
+          ref={(element) => { overlayElements.current.start = element }}
+          className="navigation-endpoint navigation-endpoint--start"
+        >
+          <span className="navigation-endpoint__pin" aria-hidden="true" />
+          <span className="navigation-endpoint__label">{`START · ${startName}`}</span>
+        </div>
+        <div
+          ref={(element) => { overlayElements.current.destination = element }}
+          className="navigation-endpoint navigation-endpoint--destination"
+        >
+          <span className="navigation-endpoint__pin" aria-hidden="true" />
+          <span className="navigation-endpoint__label">{`DESTINATION · ${destinationName}`}</span>
+        </div>
+        <span
+          ref={(element) => { overlayElements.current.marker = element }}
+          className="navigation-person-marker"
+          aria-label="Simulated pedestrian"
+        >
+          <span
+            ref={(element) => { overlayElements.current.heading = element }}
+            className="navigation-person-heading"
+            aria-label="Direction of travel"
+          >
+            <Navigation size={13} strokeWidth={2.8} />
+          </span>
+          <PersonStanding size={26} strokeWidth={2.2} aria-hidden="true" />
+        </span>
+        <div ref={(element) => { overlayElements.current.status = element }} className="navigation-status-overlay">
+          {destinationStatus ? <StatusBadge status={destinationStatus} /> : null}
+        </div>
+      </div>
+    </div>
   )
 }

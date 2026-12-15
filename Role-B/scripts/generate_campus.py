@@ -39,6 +39,7 @@ def room(
 def generate_rooms() -> list[dict]:
     rng = random.Random(SEED)
     rooms: list[dict] = []
+    alternate_lab_index = 0
 
     abbreviations = {
         "academic-east": "acad-east",
@@ -57,7 +58,10 @@ def generate_rooms() -> list[dict]:
                 room_id = f"{prefix}-cr-{floor}{number:02d}"
                 rooms.append(room(room_id, building_id, "classroom", floor, name, capacity))
             for number in range(1, 3):
-                capacity = 30 if len(rooms) % 5 == 0 else rng.randint(24, 30)
+                # Keep most alternate labs at 30 seats, while reserving four
+                # capacity-limited labs for partial failure during outages.
+                capacity = 24 if alternate_lab_index < 4 else 30
+                alternate_lab_index += 1
                 name = (
                     f"{'Physics' if number == 1 else 'Chemistry'} Lab "
                     f"{floor}{number:02d}"
