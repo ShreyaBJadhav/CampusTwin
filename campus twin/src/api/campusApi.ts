@@ -5,7 +5,7 @@ import { CAMPUS_BUILDINGS } from '../constants/campus'
 
 export const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK === 'true'
 const USE_MOCK = USE_MOCK_DATA
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
+const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') ?? ''
 const API_PATHS = {
   buildings: import.meta.env.VITE_API_BUILDINGS_PATH ?? '/buildings',
   rooms: import.meta.env.VITE_API_ROOMS_PATH ?? '/rooms',
@@ -19,6 +19,7 @@ interface BackendBuilding {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!API_BASE_URL) throw new Error('VITE_API_URL is not configured.')
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },

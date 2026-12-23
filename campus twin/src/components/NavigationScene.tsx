@@ -839,6 +839,8 @@ function NavigationSceneContents({
     .filter((floor) => floor.building_id === destinationBuilding?.id)
     .sort((left, right) => left.floor_number - right.floor_number), [destinationBuilding?.id, floorLayouts])
   const destinationStackIndex = buildingFloors.findIndex((floor) => floor.floor_number === destinationFloorNumber)
+  const activeRouteNode = graphNodesById.get(routeNodes[Math.min(activeStep, Math.max(routeNodes.length - 1, 0))])
+  const activeFloorNumber = activeRouteNode?.floor ?? destinationFloorNumber ?? null
   const hasEnteredDestinationBuilding = Boolean(
     destinationBuilding
     && destinationRoom
@@ -980,6 +982,10 @@ function NavigationSceneContents({
             floors={buildingFloors}
             selectedFloor={destinationFloorNumber ?? null}
             onSelectFloor={() => undefined}
+            rooms={rooms}
+            statuses={statuses}
+            routePlaying={isPlaying}
+            activeFloorNumber={activeFloorNumber}
           />
           <group position={destinationBuilding.position}>
             {destinationFloorRooms.map((room, index) => {

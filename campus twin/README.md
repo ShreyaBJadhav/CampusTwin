@@ -17,7 +17,7 @@ All campus data access and client-side contract logic live in `src/api/campusApi
 
 The Academic Block floor assignments are frontend-only demo metadata in `public/data/mock_floor_layouts.json`; they do not add fields to the backend `Room` contract. Room utilization, status, and available seats are calculated from the mock/API room values.
 
-To connect FastAPI, set `USE_MOCK` to `false` in `src/api/campusApi.ts` and set `VITE_API_BASE_URL` (see `.env.example`). Building, room, schedule, simulation, and occupancy paths/method are configurable with the `VITE_API_*` variables. The occupancy update currently assumes a JSON body `{ "occupancy": number }` and a response containing the updated room. Confirm these response/body assumptions with the backend team before enabling real API mode. Mock mode rejects writes rather than pretending they were saved.
+To connect FastAPI, set `VITE_USE_MOCK=false` and configure `VITE_API_URL` (see `.env.example`). Building, room, schedule, simulation, and occupancy paths/method are configurable with the `VITE_API_*` variables. The occupancy update currently assumes a JSON body `{ "occupancy": number }` and a response containing the updated room. Confirm these response/body assumptions with the backend team before enabling real API mode. Mock mode rejects writes rather than pretending they were saved.
 
 For the current demonstration, the buildings endpoint is expected to return the frontend's `CampusBuilding` shape. The building display configs and floor assignments remain local presentation metadata; adapt the mapping in `campusApi.ts` when the backend's actual building response is agreed.
 

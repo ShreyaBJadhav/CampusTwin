@@ -384,7 +384,14 @@ function CampusContents(props: CampusSceneProps) {
         </>
       )}
       {props.viewMode === 'floors' && selectedBuilding && selectedBuildingFloors.length > 0 && (
-        <FloorStack3D building={selectedBuilding} floors={selectedBuildingFloors} selectedFloor={props.selectedFloor} onSelectFloor={props.onSelectFloor} />
+        <FloorStack3D
+          building={selectedBuilding}
+          floors={selectedBuildingFloors}
+          selectedFloor={props.selectedFloor}
+          onSelectFloor={props.onSelectFloor}
+          rooms={props.rooms}
+          statuses={props.statuses}
+        />
       )}
       {props.viewMode === 'floor' && selectedBuilding && selectedFloorLayout && (
         <FloorRoomPlan3D building={selectedBuilding} floor={selectedFloorLayout} rooms={props.rooms} statuses={props.statuses} selectedRoomId={props.selectedRoomId} onSelectRoom={props.onSelectRoom} />

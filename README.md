@@ -36,12 +36,13 @@ Set-Location .\Role-B
 python .\reset_db.py
 ```
 
-After reset, or for a normal start when the database is already seeded, run:
+Database tables and fixture rows are created/seeded automatically each time the
+API starts. To run locally:
 
 ```powershell
 Set-Location .\Role-B
 .\.venv\Scripts\Activate.ps1
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 The backend API runs at `http://127.0.0.1:8000`; its interactive docs are at
@@ -61,7 +62,7 @@ Ensure `.env` contains:
 
 ```dotenv
 VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://127.0.0.1:8000
+VITE_API_URL=http://127.0.0.1:8000
 ```
 
 Then start Vite:
@@ -71,6 +72,33 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. Do not commit `.env` or the SQLite database.
+
+## Deploy on Render
+
+Create a PostgreSQL database on Render, then create these two services:
+
+| Setting | FastAPI web service | React static site |
+| --- | --- | --- |
+| Root Directory | `Role-B` | `campus twin` |
+| Build Command | `pip install -r requirements.txt` | `npm ci && npm run build` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` | Not applicable |
+| Publish Directory | Not applicable | `dist` |
+
+Set these environment variables on the FastAPI service:
+
+- `DATABASE_URL`: the Render PostgreSQL **Internal Database URL**. Both
+  `postgres://` and `postgresql://` URLs are normalized to the psycopg driver.
+- `CORS_ORIGINS`: the deployed frontend origin, e.g.
+  `https://campus-twin.onrender.com` (no trailing slash).
+
+Set these environment variables on the static site:
+
+- `VITE_API_URL`: the deployed FastAPI origin, e.g.
+  `https://campus-twin-api.onrender.com` (no trailing slash).
+- `VITE_USE_MOCK`: `false`.
+
+The frontend variables are embedded at build time, so redeploy the static site
+after changing them. Render supplies `$PORT`; do not set it yourself.
 
 ## Tests and demo
 
