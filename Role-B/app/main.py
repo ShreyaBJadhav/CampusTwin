@@ -1,4 +1,6 @@
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -6,10 +8,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from .database import engine
 from . import models
+from .seed import seed_database
 from .routers import rooms, buildings, schedule, role_c
 
-app = FastAPI(title="Campus Twin Role B API", version="1.0.0",
-              description="Campus Twin API for room, building, schedule, utilization, dashboard, allocation, and outage simulation.")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    seed_database()
+    yield
+
+
+app = FastAPI(
+    title="Campus Twin Role B API",
+    version="1.0.0",
+    description="Campus Twin API for room, building, schedule, utilization, dashboard, allocation, and outage simulation.",
+    lifespan=lifespan,
+)
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])

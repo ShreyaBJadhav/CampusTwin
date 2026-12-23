@@ -1,11 +1,12 @@
-import { ArrowLeft, ArrowRight, ChevronRight, MapPin } from 'lucide-react'
-import type { CampusBuilding, FloorLayout, Room, RoomUtilization } from '../types/campus'
+import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
+import type { CampusBuilding, FloorLayout, Room, RoomStatus, RoomUtilization } from '../types/campus'
 import { RoomDetail } from './RoomDetail'
 
 interface FloorNavigationPanelProps {
   building: CampusBuilding
   floors: FloorLayout[]
   rooms: Room[]
+  statuses: Record<string, RoomStatus>
   selectedFloor: number | null
   selectedRoom: RoomUtilization | null
   viewMode: 'floors' | 'floor'
@@ -15,7 +16,6 @@ interface FloorNavigationPanelProps {
   onSelectRoom: (roomId: string) => void
   onUpdateOccupancy: (roomId: string, occupancy: number) => Promise<void>
   onBackToBuilding: () => void
-  onBackToFloors: () => void
   onReturnToCampus: () => void
 }
 
@@ -23,6 +23,7 @@ export function FloorNavigationPanel({
   building,
   floors,
   rooms,
+  statuses,
   selectedFloor,
   selectedRoom,
   viewMode,
@@ -32,7 +33,6 @@ export function FloorNavigationPanel({
   onSelectRoom,
   onUpdateOccupancy,
   onBackToBuilding,
-  onBackToFloors,
   onReturnToCampus,
 }: FloorNavigationPanelProps) {
   const activeLayout = floors.find((floor) => floor.floor_number === selectedFloor)
@@ -50,15 +50,6 @@ export function FloorNavigationPanel({
       <div className="panel-heading floor-heading">
         <div><p className="eyebrow">{viewMode === 'floor' ? 'Floor room plan' : 'Exploded floor view'}</p><h2>{viewMode === 'floor' && selectedFloor != null ? `Floor ${selectedFloor}` : 'Explore floors'}</h2></div>
         <span className="building-code">{building.floors} LEVELS</span>
-      </div>
-
-      <div className="floor-action-row">
-        {viewMode === 'floors' ? (
-          <button type="button" className="back-button" onClick={onBackToBuilding}><ArrowLeft size={14} />Building details</button>
-        ) : (
-          <button type="button" className="back-button" onClick={onBackToFloors}><ArrowLeft size={14} />All floors</button>
-        )}
-        <button type="button" className="back-button back-button--campus" onClick={onReturnToCampus}><MapPin size={14} />Full campus</button>
       </div>
 
       {loading ? <div className="panel-state"><span className="loader" />Loading floor data</div> : error ? <div className="panel-state panel-state--error">{error}</div> : (
@@ -79,7 +70,8 @@ export function FloorNavigationPanel({
               <RoomDetail
                 building={building}
                 rooms={floorRooms}
-                selectedRoom={selectedRoom}
+                statuses={statuses}
+                selectedRoom={floorRooms.some((room) => room.id === selectedRoom?.id) ? selectedRoom : null}
                 buildingName={building.name}
                 floorNumber={activeLayout.floor_number}
                 onSelectRoom={onSelectRoom}

@@ -4,86 +4,76 @@ from pathlib import Path
 from app.logic.simulate import run_what_if
 
 
-def print_scenario(
-    title: str,
-    rooms: list[dict],
-    schedule: list[dict],
-    **outage: str,
-) -> None:
+def print_scenario(title: str, rooms: list[dict], schedule: list[dict], **outage) -> None:
     result = run_what_if(rooms, schedule, **outage)
-    affected_ids = set(result["unavailable_room_ids"])
-    affected_classes = [
-        entry for entry in schedule if entry["room_id"] in affected_ids
-    ]
-    placements = {
-        item["class_id"]: item["new_room_id"] for item in result["reallocated"]
-    }
-    failures = {item["class_id"] for item in result["failed"]}
+    impact = result["impact"]
 
     print(f"\n{title}")
-    if "unavailable_building_id" in outage:
-        outage_target = (
-            f"building {outage['unavailable_building_id']}: "
-            f"{', '.join(result['unavailable_room_ids'])}"
-        )
+    if "unavailable_room_id" in outage:
+        print(f"Outage: room {outage['unavailable_room_id']}")
     else:
-        outage_target = f"room {outage['unavailable_room_id']}"
-    print(f"Outage: {outage_target}")
-    print(f"{'Class':<12} {'Students':>8} {'Old room':<18} New room")
-    print("-" * 62)
-    for entry in affected_classes:
-        if entry["class_id"] in placements:
-            new_room = placements[entry["class_id"]]
-        elif entry["class_id"] in failures:
-            new_room = "FAILED"
-        else:
-            new_room = "NOT AFFECTED"
-        print(
-            f"{entry['class_id']:<12} {entry['student_count']:>8} "
-            f"{entry['room_id']:<18} {new_room}"
-        )
-
-    impact = result["impact"]
+        print(f"Outage: building {outage['unavailable_building_id']}")
     print(
-        f"students reallocated: {impact['students_reallocated']}/"
-        f"{impact['students_affected']} "
-        f"({impact['reallocation_rate']:.1%})"
+        f"Affected: {result['affected_count']} classes; "
+        f"Reallocated: {len(result['reallocated'])}; "
+        f"Failed: {len(result['failed'])}"
     )
+    print(
+        f"Students: {impact['students_reallocated']}/"
+        f"{impact['students_affected']} placed "
+        f"({impact['reallocation_rate']:.1%}); "
+        f"{impact['students_unplaced']} unplaced"
+    )
+    if result["reallocated"]:
+        print(
+            "Reallocated: "
+            + ", ".join(
+                f"{item['class_id']}->{item['new_room_id']}"
+                for item in result["reallocated"]
+            )
+        )
+    if result["failed"]:
+        print(
+            "Failed: "
+            + ", ".join(
+                f"{item['class_id']} ({item['detail']})"
+                for item in result["failed"]
+            )
+        )
 
 
 def main() -> None:
     data_dir = Path(__file__).parent / "data"
-    with (data_dir / "mock_rooms.json").open(encoding="utf-8") as rooms_file:
-        rooms = json.load(rooms_file)
-    with (data_dir / "mock_schedule.json").open(encoding="utf-8") as schedule_file:
-        schedule = json.load(schedule_file)
+    rooms = json.loads((data_dir / "mock_rooms.json").read_text(encoding="utf-8"))
+    schedule = json.loads((data_dir / "mock_schedule.json").read_text(encoding="utf-8"))
+
+    first_classroom = next(room for room in rooms if room["type"] == "classroom")
+    first_lab = next(room for room in rooms if room["type"] == "lab")
+    first_seminar = next(room for room in rooms if room["type"] == "seminar_hall")
 
     print_scenario(
-        "Scenario 1: Single-room outage",
+        "1. Single classroom outage",
         rooms,
         schedule,
-        unavailable_room_id="classroom-101",
+        unavailable_room_id=first_classroom["id"],
     )
     print_scenario(
-        "Scenario 2: Building outage",
+        "2. Classroom-building outage",
         rooms,
         schedule,
         unavailable_building_id="academic-east",
     )
-    classroom_101_only = [
-        room for room in rooms if room["id"] == "classroom-101"
-    ]
     print_scenario(
-        "Scenario 3 (custom data: no spare classrooms)",
-        classroom_101_only,
-        schedule,
-        unavailable_room_id="classroom-101",
-    )
-    print_scenario(
-        "Scenario 4: Lab outage",
+        "3. Lab outage",
         rooms,
         schedule,
-        unavailable_room_id="lab-203",
+        unavailable_building_id="laboratory-block",
+    )
+    print_scenario(
+        "4. Seminar hall outage",
+        rooms,
+        schedule,
+        unavailable_room_id=first_seminar["id"],
     )
 
 

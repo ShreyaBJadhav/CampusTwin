@@ -1,10 +1,12 @@
-export type RoomType = 'classroom' | 'lab' | 'library' | 'admin'
+export type RoomType = 'classroom' | 'lab' | 'seminar_hall' | 'library' | 'admin'
 export type RoomStatus = 'low' | 'normal' | 'high' | 'overloaded'
 
 export interface Room {
   id: string
   building_id: string
   type: RoomType
+  floor?: number
+  name?: string
   capacity: number
   occupancy: number
 }
@@ -48,6 +50,19 @@ export interface WhatIfResult {
   }
 }
 
+export type SimulationMode = 'room' | 'building' | 'lab'
+
+export interface SimulationSelection {
+  mode: SimulationMode
+  targetId: string
+}
+
+export interface SimulationRun extends SimulationSelection {
+  id: number
+  label: string
+  result: WhatIfResult
+}
+
 export interface CampusBuilding {
   id: string
   name: string
@@ -62,4 +77,30 @@ export interface FloorLayout {
   building_id: string
   floor_number: number
   room_ids: string[]
+}
+
+export interface NavigationNode {
+  id: string
+  type: 'gate' | 'junction' | 'entrance' | 'stairs' | 'lift' | 'room'
+  building_id: string | null
+  floor: number | null
+  name: string
+}
+
+export interface NavigationGraph {
+  nodes: NavigationNode[]
+  edges: Array<{
+    from: string
+    to: string
+    distance_m: number
+    kind: 'path' | 'stairs' | 'lift'
+  }>
+}
+
+export interface NavigationRoute {
+  path_nodes: string[]
+  distance_m: number | null
+  duration_min: number | null
+  steps: string[]
+  message?: string | null
 }

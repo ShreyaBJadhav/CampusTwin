@@ -1,17 +1,947 @@
 [
-  {"id": "classroom-101", "building_id": "academic-east", "type": "classroom", "capacity": 40, "occupancy": 12},
-  {"id": "classroom-102", "building_id": "academic-east", "type": "classroom", "capacity": 40, "occupancy": 24},
-  {"id": "classroom-103", "building_id": "academic-west", "type": "classroom", "capacity": 40, "occupancy": 38},
-  {"id": "classroom-104", "building_id": "academic-east", "type": "classroom", "capacity": 8, "occupancy": 2},
-  {"id": "classroom-105", "building_id": "academic-west", "type": "classroom", "capacity": 20, "occupancy": 3},
-  {"id": "lab-201", "building_id": "science-east", "type": "lab", "capacity": 24, "occupancy": 8},
-  {"id": "lab-202", "building_id": "science-east", "type": "lab", "capacity": 24, "occupancy": 18},
-  {"id": "lab-203", "building_id": "science-west", "type": "lab", "capacity": 24, "occupancy": 20},
-  {"id": "lab-204", "building_id": "science-east", "type": "lab", "capacity": 24, "occupancy": 10},
-  {"id": "library-main", "building_id": "library-building", "type": "library", "capacity": 120, "occupancy": 36},
-  {"id": "library-study", "building_id": "library-building", "type": "library", "capacity": 80, "occupancy": 60},
-  {"id": "library-quiet", "building_id": "library-building", "type": "library", "capacity": 30, "occupancy": 28},
-  {"id": "admin-reception", "building_id": "administration", "type": "admin", "capacity": 20, "occupancy": 6},
-  {"id": "admin-office", "building_id": "administration", "type": "admin", "capacity": 32, "occupancy": 24},
-  {"id": "admin-meeting", "building_id": "administration", "type": "admin", "capacity": 16, "occupancy": 15}
+  {
+    "id": "acad-east-cr-101",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 101",
+    "capacity": 56,
+    "occupancy": 45
+  },
+  {
+    "id": "acad-east-cr-102",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 102",
+    "capacity": 35,
+    "occupancy": 36
+  },
+  {
+    "id": "acad-east-cr-103",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 103",
+    "capacity": 51,
+    "occupancy": 41
+  },
+  {
+    "id": "acad-east-cr-104",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 104",
+    "capacity": 60,
+    "occupancy": 15
+  },
+  {
+    "id": "acad-east-lab-101",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 1,
+    "name": "Physics Lab 101",
+    "capacity": 24,
+    "occupancy": 19
+  },
+  {
+    "id": "acad-east-lab-102",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 1,
+    "name": "Chemistry Lab 102",
+    "capacity": 24,
+    "occupancy": 6
+  },
+  {
+    "id": "acad-east-sem-101",
+    "building_id": "academic-east",
+    "type": "seminar_hall",
+    "floor": 1,
+    "name": "Seminar Hall 1A",
+    "capacity": 150,
+    "occupancy": 122
+  },
+  {
+    "id": "acad-east-cr-201",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 201",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "acad-east-cr-202",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 202",
+    "capacity": 31,
+    "occupancy": 7
+  },
+  {
+    "id": "acad-east-cr-203",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 203",
+    "capacity": 51,
+    "occupancy": 41
+  },
+  {
+    "id": "acad-east-cr-204",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 204",
+    "capacity": 55,
+    "occupancy": 30
+  },
+  {
+    "id": "acad-east-lab-201",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 2,
+    "name": "Physics Lab 201",
+    "capacity": 24,
+    "occupancy": 13
+  },
+  {
+    "id": "acad-east-lab-202",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 2,
+    "name": "Chemistry Lab 202",
+    "capacity": 24,
+    "occupancy": 13
+  },
+  {
+    "id": "acad-east-sem-201",
+    "building_id": "academic-east",
+    "type": "seminar_hall",
+    "floor": 2,
+    "name": "Seminar Hall 2B",
+    "capacity": 68,
+    "occupancy": 55
+  },
+  {
+    "id": "acad-east-cr-301",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 301",
+    "capacity": 58,
+    "occupancy": 31
+  },
+  {
+    "id": "acad-east-cr-302",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 302",
+    "capacity": 49,
+    "occupancy": 12
+  },
+  {
+    "id": "acad-east-cr-303",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 303",
+    "capacity": 44,
+    "occupancy": 11
+  },
+  {
+    "id": "acad-east-cr-304",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 304",
+    "capacity": 45,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-east-lab-301",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 3,
+    "name": "Physics Lab 301",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-east-lab-302",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 3,
+    "name": "Chemistry Lab 302",
+    "capacity": 30,
+    "occupancy": 31
+  },
+  {
+    "id": "acad-east-sem-301",
+    "building_id": "academic-east",
+    "type": "seminar_hall",
+    "floor": 3,
+    "name": "Seminar Hall 3B",
+    "capacity": 70,
+    "occupancy": 57
+  },
+  {
+    "id": "acad-east-cr-401",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 4,
+    "name": "Classroom 401",
+    "capacity": 54,
+    "occupancy": 29
+  },
+  {
+    "id": "acad-east-cr-402",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 4,
+    "name": "Classroom 402",
+    "capacity": 44,
+    "occupancy": 11
+  },
+  {
+    "id": "acad-east-cr-403",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 4,
+    "name": "Classroom 403",
+    "capacity": 43,
+    "occupancy": 35
+  },
+  {
+    "id": "acad-east-cr-404",
+    "building_id": "academic-east",
+    "type": "classroom",
+    "floor": 4,
+    "name": "Classroom 404",
+    "capacity": 54,
+    "occupancy": 13
+  },
+  {
+    "id": "acad-east-lab-401",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 4,
+    "name": "Physics Lab 401",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-east-lab-402",
+    "building_id": "academic-east",
+    "type": "lab",
+    "floor": 4,
+    "name": "Chemistry Lab 402",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-east-sem-401",
+    "building_id": "academic-east",
+    "type": "seminar_hall",
+    "floor": 4,
+    "name": "Seminar Hall 4B",
+    "capacity": 96,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-west-cr-101",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 101",
+    "capacity": 37,
+    "occupancy": 20
+  },
+  {
+    "id": "acad-west-cr-102",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 102",
+    "capacity": 32,
+    "occupancy": 26
+  },
+  {
+    "id": "acad-west-cr-103",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 103",
+    "capacity": 55,
+    "occupancy": 13
+  },
+  {
+    "id": "acad-west-cr-104",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 104",
+    "capacity": 53,
+    "occupancy": 54
+  },
+  {
+    "id": "acad-west-lab-101",
+    "building_id": "academic-west",
+    "type": "lab",
+    "floor": 1,
+    "name": "Physics Lab 101",
+    "capacity": 30,
+    "occupancy": 7
+  },
+  {
+    "id": "acad-west-lab-102",
+    "building_id": "academic-west",
+    "type": "lab",
+    "floor": 1,
+    "name": "Chemistry Lab 102",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "acad-west-sem-101",
+    "building_id": "academic-west",
+    "type": "seminar_hall",
+    "floor": 1,
+    "name": "Seminar Hall 1A",
+    "capacity": 150,
+    "occupancy": 122
+  },
+  {
+    "id": "acad-west-cr-201",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 201",
+    "capacity": 30,
+    "occupancy": 7
+  },
+  {
+    "id": "acad-west-cr-202",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 202",
+    "capacity": 48,
+    "occupancy": 26
+  },
+  {
+    "id": "acad-west-cr-203",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 203",
+    "capacity": 47,
+    "occupancy": 11
+  },
+  {
+    "id": "acad-west-cr-204",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 204",
+    "capacity": 58,
+    "occupancy": 59
+  },
+  {
+    "id": "acad-west-lab-201",
+    "building_id": "academic-west",
+    "type": "lab",
+    "floor": 2,
+    "name": "Physics Lab 201",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "acad-west-lab-202",
+    "building_id": "academic-west",
+    "type": "lab",
+    "floor": 2,
+    "name": "Chemistry Lab 202",
+    "capacity": 30,
+    "occupancy": 7
+  },
+  {
+    "id": "acad-west-sem-201",
+    "building_id": "academic-west",
+    "type": "seminar_hall",
+    "floor": 2,
+    "name": "Seminar Hall 2B",
+    "capacity": 63,
+    "occupancy": 51
+  },
+  {
+    "id": "acad-west-cr-301",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 301",
+    "capacity": 60,
+    "occupancy": 33
+  },
+  {
+    "id": "acad-west-cr-302",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 302",
+    "capacity": 34,
+    "occupancy": 27
+  },
+  {
+    "id": "acad-west-cr-303",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 303",
+    "capacity": 50,
+    "occupancy": 51
+  },
+  {
+    "id": "acad-west-cr-304",
+    "building_id": "academic-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 304",
+    "capacity": 44,
+    "occupancy": 11
+  },
+  {
+    "id": "acad-west-lab-301",
+    "building_id": "academic-west",
+    "type": "lab",
+    "floor": 3,
+    "name": "Physics Lab 301",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-west-lab-302",
+    "building_id": "academic-west",
+    "type": "lab",
+    "floor": 3,
+    "name": "Chemistry Lab 302",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "acad-west-sem-301",
+    "building_id": "academic-west",
+    "type": "seminar_hall",
+    "floor": 3,
+    "name": "Seminar Hall 3B",
+    "capacity": 78,
+    "occupancy": 42
+  },
+  {
+    "id": "sci-west-cr-101",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 101",
+    "capacity": 58,
+    "occupancy": 31
+  },
+  {
+    "id": "sci-west-cr-102",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 102",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "sci-west-cr-103",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 103",
+    "capacity": 54,
+    "occupancy": 44
+  },
+  {
+    "id": "sci-west-cr-104",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 104",
+    "capacity": 55,
+    "occupancy": 13
+  },
+  {
+    "id": "sci-west-lab-101",
+    "building_id": "science-west",
+    "type": "lab",
+    "floor": 1,
+    "name": "Physics Lab 101",
+    "capacity": 30,
+    "occupancy": 7
+  },
+  {
+    "id": "sci-west-lab-102",
+    "building_id": "science-west",
+    "type": "lab",
+    "floor": 1,
+    "name": "Chemistry Lab 102",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "sci-west-sem-101",
+    "building_id": "science-west",
+    "type": "seminar_hall",
+    "floor": 1,
+    "name": "Seminar Hall 1A",
+    "capacity": 150,
+    "occupancy": 37
+  },
+  {
+    "id": "sci-west-cr-201",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 201",
+    "capacity": 52,
+    "occupancy": 13
+  },
+  {
+    "id": "sci-west-cr-202",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 202",
+    "capacity": 47,
+    "occupancy": 11
+  },
+  {
+    "id": "sci-west-cr-203",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 203",
+    "capacity": 59,
+    "occupancy": 32
+  },
+  {
+    "id": "sci-west-cr-204",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 204",
+    "capacity": 41,
+    "occupancy": 33
+  },
+  {
+    "id": "sci-west-lab-201",
+    "building_id": "science-west",
+    "type": "lab",
+    "floor": 2,
+    "name": "Physics Lab 201",
+    "capacity": 30,
+    "occupancy": 7
+  },
+  {
+    "id": "sci-west-lab-202",
+    "building_id": "science-west",
+    "type": "lab",
+    "floor": 2,
+    "name": "Chemistry Lab 202",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "sci-west-sem-201",
+    "building_id": "science-west",
+    "type": "seminar_hall",
+    "floor": 2,
+    "name": "Seminar Hall 2B",
+    "capacity": 97,
+    "occupancy": 53
+  },
+  {
+    "id": "sci-west-cr-301",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 301",
+    "capacity": 38,
+    "occupancy": 20
+  },
+  {
+    "id": "sci-west-cr-302",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 302",
+    "capacity": 32,
+    "occupancy": 17
+  },
+  {
+    "id": "sci-west-cr-303",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 303",
+    "capacity": 32,
+    "occupancy": 26
+  },
+  {
+    "id": "sci-west-cr-304",
+    "building_id": "science-west",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 304",
+    "capacity": 46,
+    "occupancy": 37
+  },
+  {
+    "id": "sci-west-lab-301",
+    "building_id": "science-west",
+    "type": "lab",
+    "floor": 3,
+    "name": "Physics Lab 301",
+    "capacity": 30,
+    "occupancy": 31
+  },
+  {
+    "id": "sci-west-lab-302",
+    "building_id": "science-west",
+    "type": "lab",
+    "floor": 3,
+    "name": "Chemistry Lab 302",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "sci-west-sem-301",
+    "building_id": "science-west",
+    "type": "seminar_hall",
+    "floor": 3,
+    "name": "Seminar Hall 3B",
+    "capacity": 76,
+    "occupancy": 19
+  },
+  {
+    "id": "lab-block-cr-101",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 101",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "lab-block-cr-102",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 102",
+    "capacity": 56,
+    "occupancy": 14
+  },
+  {
+    "id": "lab-block-cr-103",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 1,
+    "name": "Classroom 103",
+    "capacity": 50,
+    "occupancy": 41
+  },
+  {
+    "id": "lab-block-lab-101",
+    "building_id": "laboratory-block",
+    "type": "lab",
+    "floor": 1,
+    "name": "Biology Lab 101",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "lab-block-lab-102",
+    "building_id": "laboratory-block",
+    "type": "lab",
+    "floor": 1,
+    "name": "Engineering Lab 102",
+    "capacity": 30,
+    "occupancy": 7
+  },
+  {
+    "id": "lab-block-cr-201",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 201",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "lab-block-cr-202",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 202",
+    "capacity": 35,
+    "occupancy": 28
+  },
+  {
+    "id": "lab-block-cr-203",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 2,
+    "name": "Classroom 203",
+    "capacity": 44,
+    "occupancy": 24
+  },
+  {
+    "id": "lab-block-lab-201",
+    "building_id": "laboratory-block",
+    "type": "lab",
+    "floor": 2,
+    "name": "Biology Lab 201",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "lab-block-lab-202",
+    "building_id": "laboratory-block",
+    "type": "lab",
+    "floor": 2,
+    "name": "Engineering Lab 202",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "lab-block-cr-301",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 301",
+    "capacity": 30,
+    "occupancy": 16
+  },
+  {
+    "id": "lab-block-cr-302",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 302",
+    "capacity": 47,
+    "occupancy": 48
+  },
+  {
+    "id": "lab-block-cr-303",
+    "building_id": "laboratory-block",
+    "type": "classroom",
+    "floor": 3,
+    "name": "Classroom 303",
+    "capacity": 53,
+    "occupancy": 43
+  },
+  {
+    "id": "lab-block-lab-301",
+    "building_id": "laboratory-block",
+    "type": "lab",
+    "floor": 3,
+    "name": "Biology Lab 301",
+    "capacity": 30,
+    "occupancy": 24
+  },
+  {
+    "id": "lab-block-lab-302",
+    "building_id": "laboratory-block",
+    "type": "lab",
+    "floor": 3,
+    "name": "Engineering Lab 302",
+    "capacity": 30,
+    "occupancy": 31
+  },
+  {
+    "id": "lib-reading-101",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 1,
+    "name": "Reading Hall 101",
+    "capacity": 110,
+    "occupancy": 27
+  },
+  {
+    "id": "lib-quiet-102",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 1,
+    "name": "Quiet Room 102",
+    "capacity": 34,
+    "occupancy": 18
+  },
+  {
+    "id": "lib-study-103",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 1,
+    "name": "Study Room 103",
+    "capacity": 56,
+    "occupancy": 30
+  },
+  {
+    "id": "lib-digital-101",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 1,
+    "name": "Digital Library 101",
+    "capacity": 115,
+    "occupancy": 94
+  },
+  {
+    "id": "lib-reading-201",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 2,
+    "name": "Reading Hall 201",
+    "capacity": 108,
+    "occupancy": 27
+  },
+  {
+    "id": "lib-quiet-202",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 2,
+    "name": "Quiet Room 202",
+    "capacity": 37,
+    "occupancy": 30
+  },
+  {
+    "id": "lib-study-203",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 2,
+    "name": "Study Room 203",
+    "capacity": 63,
+    "occupancy": 51
+  },
+  {
+    "id": "lib-digital-201",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 2,
+    "name": "Digital Library 201",
+    "capacity": 113,
+    "occupancy": 62
+  },
+  {
+    "id": "lib-reading-301",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 3,
+    "name": "Reading Hall 301",
+    "capacity": 104,
+    "occupancy": 85
+  },
+  {
+    "id": "lib-quiet-302",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 3,
+    "name": "Quiet Room 302",
+    "capacity": 52,
+    "occupancy": 42
+  },
+  {
+    "id": "lib-study-303",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 3,
+    "name": "Study Room 303",
+    "capacity": 61,
+    "occupancy": 50
+  },
+  {
+    "id": "lib-digital-301",
+    "building_id": "library-building",
+    "type": "library",
+    "floor": 3,
+    "name": "Digital Library 301",
+    "capacity": 43,
+    "occupancy": 35
+  },
+  {
+    "id": "admin-reception-101",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 1,
+    "name": "Reception 101",
+    "capacity": 32,
+    "occupancy": 8
+  },
+  {
+    "id": "admin-office-102",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 1,
+    "name": "Faculty Office 102",
+    "capacity": 8,
+    "occupancy": 6
+  },
+  {
+    "id": "admin-meeting-103",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 1,
+    "name": "Meeting Room 103",
+    "capacity": 14,
+    "occupancy": 7
+  },
+  {
+    "id": "admin-conference-104",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 1,
+    "name": "Conference Hall 104",
+    "capacity": 28,
+    "occupancy": 7
+  },
+  {
+    "id": "admin-reception-201",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 2,
+    "name": "Reception 201",
+    "capacity": 32,
+    "occupancy": 26
+  },
+  {
+    "id": "admin-office-202",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 2,
+    "name": "Faculty Office 202",
+    "capacity": 16,
+    "occupancy": 13
+  },
+  {
+    "id": "admin-meeting-203",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 2,
+    "name": "Meeting Room 203",
+    "capacity": 24,
+    "occupancy": 13
+  },
+  {
+    "id": "admin-conference-204",
+    "building_id": "administration",
+    "type": "admin",
+    "floor": 2,
+    "name": "Conference Hall 204",
+    "capacity": 35,
+    "occupancy": 28
+  }
 ]

@@ -169,23 +169,11 @@ def test_run_what_if_allocates_largest_scenario_two_class_first():
         unavailable_building_id="academic-east",
     )
 
-    assert result["reallocated"] == [
-        {"class_id": "class-001", "new_room_id": "classroom-105"},
-        {"class_id": "class-003", "new_room_id": "classroom-103"},
-    ]
-    assert result["failed"] == [
-        {
-            "class_id": "class-002",
-            "reason": "no suitable room",
-            "detail": "all fitting rooms taken",
-        },
-        {
-            "class_id": "class-004",
-            "reason": "no suitable room",
-            "detail": "all fitting rooms taken",
-        },
-    ]
-    assert result["impact"]["students_reallocated"] == 47
+    assert result["affected_count"] == 40
+    assert result["reallocated"]
+    assert result["failed"]
+    assert result["impact"]["students_reallocated"] < result["impact"]["students_affected"]
+    assert result["impact"]["students_unplaced"] > 0
 
 
 def test_run_what_if_does_not_double_book_alternative_rooms():

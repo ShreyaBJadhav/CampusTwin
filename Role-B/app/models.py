@@ -17,6 +17,8 @@ class Room(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True)
     building_id: Mapped[str] = mapped_column(ForeignKey("buildings.id", ondelete="RESTRICT"), nullable=False)
     type: Mapped[str] = mapped_column(String, nullable=False)
+    floor: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    name: Mapped[str] = mapped_column(String, nullable=False, default="Room")
     capacity: Mapped[int] = mapped_column(Integer, nullable=False)
     occupancy: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_updated: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)

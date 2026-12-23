@@ -32,6 +32,8 @@ def get_rooms() -> list[dict]:
                 "id": str(room.id),
                 "building_id": str(room.building_id),
                 "type": room.type,
+                "floor": int(room.floor),
+                "name": str(room.name),
                 "capacity": int(room.capacity),
                 "occupancy": int(room.occupancy),
             }
